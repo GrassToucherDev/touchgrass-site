@@ -250,7 +250,7 @@ function render() {
   if (S.status === "lookup_failed") { v.append(h("section", { class: "pp-panel", "data-testid": "state-error" }, h("h2", { class: "pp-h2" }, "Couldn’t read your wallet"), h("p", { class: "pp-p" }, "The collection lookup didn’t go through. Your wallet is still connected."), h("button", { class: "pp-btn", onclick: () => load(S.wallet) }, "Try again"))); return; }
   if (empty) {
     v.append(h("section", { class: "pp-panel", "data-testid": "state-empty" },
-      h("h2", { class: "pp-h2" }, "No WAGO Origins or Screen Touchers in this wallet yet"),
+      h("h2", { class: "pp-h2" }, "No WAGO Origins, Screen Touchers or Grass Touchers in this wallet yet"),
       h("p", { class: "pp-p" }, "Just minted? A brand-new NFT can take a minute or two to show up in the collection index. Your mint is safe, we just can’t see it yet. Tap Refresh collection and it will appear when it’s indexed. You don’t need to reconnect."),
       h("button", { class: "pp-btn", "data-testid": "refresh", onclick: () => load(S.wallet, { quiet: true }), disabled: S.refreshing }, S.refreshing ? "Checking…" : "Refresh collection"),
       S.checkedOnce && !S.refreshing && h("p", { class: "pp-fine" }, "Checked the connected wallet just now. If you minted with a different wallet, switch wallets in your wallet app."),
