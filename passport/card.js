@@ -94,7 +94,7 @@ export async function renderPassport({ piece, displayName, edition, stats, layou
   if (!bgImg) grass(ctx);
 
   // artwork in a sticker frame
-  const ax = 190, ay = 160, as = 580;
+  const ax = 190, ay = 146, as = 580;
   sticker(ctx, ax - 18, ay - 18, as + 36, as + 36, 40, PP.paper, 8, 12);
   ctx.save(); rr(ctx, ax, ay, as, as, 26); ctx.clip();
   const s = Math.max(as / art.width, as / art.height), dw = art.width * s, dh = art.height * s;
@@ -147,7 +147,7 @@ export async function renderPassport({ piece, displayName, edition, stats, layou
   list.forEach((st, i) => tile(ctx, rx + (i % 2) * (tw + gap), top + Math.floor(i / 2) * (th + rgap), tw, th, st, fills[i], icons));
 
   ctx.textAlign = "center"; ctx.font = `700 26px ${DISPLAY}`; const url = "touchgrass.today/passport", uw = ctx.measureText(url).width + 56;
-  sticker(ctx, ax + as / 2 - uw / 2, 770, uw, 46, 23, PP.paper, 5, 5); ctx.fillStyle = PP.ink; ctx.fillText(url, ax + as / 2, 802);
+  sticker(ctx, ax + as / 2 - uw / 2, 774, uw, 46, 23, PP.paper, 5, 5); ctx.fillStyle = PP.ink; ctx.fillText(url, ax + as / 2, 806);
   if (frameImg) ctx.drawImage(frameImg, 0, 0, W, H);
   return c;
 }

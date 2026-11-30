@@ -43,9 +43,11 @@ function h(tag, attrs, ...kids) {
 
 // ── pure helpers (same rules as the server) ─────────────────────────────────────────────────────────
 const looksLikeAddress = (s) => /[1-9A-HJ-NP-Za-km-z]{32,44}/.test(String(s ?? "").replace(/\s/g, ""));
-function cleanDisplayName(v) {
+// A name must never carry the connected wallet's address, not even a piece of it (the input used to cut a pasted address to 24 characters, which slipped past the full-address check).
+const hasWalletPiece = (s, wallet) => { const w = String(wallet || ""), t = String(s ?? "").replace(/\s/g, ""); if (w.length < 8) return false; for (let i = 0; i + 8 <= w.length; i++) if (t.includes(w.slice(i, i + 8))) return true; return false; };
+function cleanDisplayName(v, wallet) {
   const raw = String(v ?? "");
-  if (looksLikeAddress(raw)) return "";
+  if (looksLikeAddress(raw) || hasWalletPiece(raw, wallet)) return "";
   return raw.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]/g, "").replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
 }
 const tokenNumber = (n) => { const m = /#\s*(\d+)/.exec(String(n ?? "")); return m ? Number(m[1]) : null; };
@@ -83,7 +85,7 @@ function setWallet(addr, walletId) {
   Object.assign(S, { pog: null, pogEnabled: false, pogBusy: false, pogNote: "", wallet: addr, walletId: walletId || S.walletId, status: addr ? "loading" : "idle", origins: [], screenTouchers: [], grassTouchers: [], coverId: null, name: "", editing: false, note: "", refreshing: false, refreshError: false, checkedOnce: false });
   if (addr) {
     S.coverId = store.get(`passport_cover:${addr}`);
-    S.name = cleanDisplayName(store.get(`passport_name:${addr}`));
+    S.name = cleanDisplayName(store.get(`passport_name:${addr}`), addr);
     load(addr);
   }
   render();
@@ -259,8 +261,8 @@ function render() {
   // owned
   const edition = editionOf(cover);
   const nameEl = S.editing
-    ? h("form", { class: "pp-edit", onsubmit: (e) => { e.preventDefault(); const n = cleanDisplayName(e.currentTarget.elements.n.value); S.name = n; store.set(`passport_name:${S.wallet}`, n); S.editing = false; render(); } },
-        h("input", { name: "n", value: S.name, maxlength: NAME_MAX, placeholder: DEFAULT_NAME, "aria-label": "Display name", autofocus: true }), h("button", { class: "pp-btn pp-btn-sm", type: "submit" }, "Save"))
+    ? h("form", { class: "pp-edit", onsubmit: (e) => { e.preventDefault(); const n = cleanDisplayName(e.currentTarget.elements.n.value, S.wallet); S.name = n; store.set(`passport_name:${S.wallet}`, n); S.editing = false; render(); } },
+        h("input", { name: "n", value: S.name, maxlength: 64, placeholder: DEFAULT_NAME, "aria-label": "Display name", autofocus: true }), h("button", { class: "pp-btn pp-btn-sm", type: "submit" }, "Save"))
     : h("h2", { class: "pp-name", "data-testid": "display-name" }, displayName());
   v.append(
     h("div", { class: "pp-looks", role: "group", "aria-label": "Card style" }, h("span", null, "Style"), ["sticker", "calm"].map((l) => h("button", { class: "pp-look" + (S.layout === l ? " on" : ""), "aria-pressed": String(S.layout === l), "data-testid": "look-" + l, onclick: () => { S.layout = l; store.set("passport_layout", l); render(); } }, l === "sticker" ? "Sticker" : "Calm"))),
