@@ -180,3 +180,5 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointer
   .pp-calm .pp-info:after{inset:206px 8px 8px}
   .pp-calm .pp-art{box-shadow:0 6px 0 var(--ink),0 0 0 10px #fffaf0,0 0 0 14px var(--ink)}
 }
+
+.pp-fine a{color:inherit;font-weight:800;text-decoration:underline}
