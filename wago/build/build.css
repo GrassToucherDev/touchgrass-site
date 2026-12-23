@@ -1,4 +1,5 @@
-:root{--cream:#f6ecd1;--forest:#12402a;--ink:#10301f;--orange:#ec7b1f;--sun:#f6a93b;--display:Fredoka,Nunito,system-ui,sans-serif;--body:Nunito,system-ui,sans-serif}
+@font-face{font-family:"Titan One";src:url("/wago/fonts/titan-one.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{--cream:#f6ecd1;--forest:#12402a;--ink:#10301f;--orange:#ec7b1f;--sun:#f6a93b;--display:"Titan One",Fredoka,Nunito,system-ui,sans-serif;--body:Nunito,system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:auto}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--body);-webkit-text-size-adjust:100%}
@@ -17,10 +18,12 @@ a{color:inherit}
 @keyframes bw-bob{50%{transform:translateY(8px)}}
 
 /* Pinned chapters: full-bleed color, giant word, big cut-out WAGO, camera moves */
-.bw{position:relative;height:700svh;--giant:Anton,Impact,"Arial Narrow",sans-serif}
+.bw{position:relative;height:700svh;--giant:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
 .bw-sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bgc,#ea7500);color:var(--fgc,#10301f);transition:background-color .55s ease,color .55s ease}
-.bw-giant{position:absolute;left:0;right:0;top:50svh;height:.92em;margin-top:-.46em;font:400 clamp(150px,40vw,520px)/.92 var(--giant);text-transform:uppercase;text-align:center;overflow:hidden;opacity:.22;pointer-events:none;user-select:none;will-change:transform;letter-spacing:.01em}
+.bw-giant{position:absolute;left:0;right:0;top:50svh;height:.92em;margin-top:-.46em;font:400 clamp(90px,23.5vw,420px)/.92 var(--giant);text-transform:uppercase;text-align:center;overflow:hidden;opacity:.22;pointer-events:none;user-select:none;will-change:transform}
 .bw-giant span{position:absolute;inset:0;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+/* Outlined copy of the word drawn IN FRONT of the character, so the word never disappears behind it. */
+.bw-front{z-index:1;opacity:.4;color:transparent;-webkit-text-stroke:clamp(1.5px,.35vw,3px) var(--fgc,#10301f);text-stroke:clamp(1.5px,.35vw,3px) var(--fgc,#10301f)}
 .bw-giant span[data-state=up]{transform:translateY(-105%)}.bw-giant span[data-state=down]{transform:translateY(105%)}
 .bw-cam{--w:min(128vw,88svh);position:absolute;bottom:-5svh;left:calc(50% - var(--w)/2);width:var(--w);aspect-ratio:1;will-change:transform;transform-origin:50% 50%}
 .bw-bob{position:relative;width:100%;height:100%;animation:bw-bob2 3.4s ease-in-out infinite}
@@ -33,17 +36,17 @@ a{color:inherit}
 .bw-copies{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));height:20svh;z-index:2;pointer-events:none}
 .bw-copy{position:absolute;inset:0 max(20px,env(safe-area-inset-left));text-align:center;opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
 .bw-copy[data-active]{opacity:1;transform:none}
-.bw-copy h2{margin:0 0 6px;font:400 clamp(38px,10.5vw,68px)/.98 var(--giant);text-transform:uppercase;letter-spacing:.01em}
+.bw-copy h2{margin:0 0 6px;font:400 clamp(30px,8.6vw,58px)/1.02 var(--giant);text-transform:uppercase}
 .bw-copy p{margin:0 auto;max-width:30ch;font:700 clamp(16px,2.2vw,20px)/1.4 Nunito,system-ui,sans-serif}
 .bw-hud{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;font:800 12px Nunito,sans-serif;letter-spacing:.08em}
 .bw-track{flex:1;height:3px;background:rgba(127,127,127,.35);border-radius:3px;overflow:hidden}
 .bw-track i{display:block;height:100%;background:currentColor;transform-origin:left;transform:scaleX(0)}
 @media (min-width:900px){
   .bw-cam{--w:min(62vw,112svh);left:calc(68% - var(--w)/2);bottom:-8svh}
-  .bw-giant{font-size:clamp(200px,34vw,560px)}
+  .bw-giant{font-size:clamp(160px,26vw,440px)}
   .bw-copies{top:auto;bottom:16svh;left:6vw;right:auto;width:min(36vw,480px);height:auto;min-height:30svh}
   .bw-copy{inset:auto 0 0 0;text-align:left}.bw-copy p{margin:0}
-  .bw-copy h2{font-size:clamp(54px,6vw,92px)}
+  .bw-copy h2{font-size:clamp(46px,5vw,78px)}
 }
 
 /* Yours */
