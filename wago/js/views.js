@@ -1,5 +1,6 @@
 // Presentation only: turns state into DOM. Calls back into main.js through the `act` object.
 import { h } from "./dom.js";
+import { stampArt } from "./stampart.js";
 
 export function welcome(act, wallets, note) {
   return h("section", { class: "wg-panel" },
@@ -30,7 +31,33 @@ export function dashboard(state, act) {
         h("img", { src: c.image, alt: `WAGO #${c.number}`, loading: "lazy", width: "160", height: "160" }),
         h("span", { class: "wg-tn" }, c.nickname && c.textReview === "ok" ? c.nickname : `#${c.number}`),
         c.mint === state.primaryMint && h("span", { class: "wg-badge" }, "Primary"))))),
-    editor(sel, state, act));
+    editor(sel, state, act),
+    stampBook(sel, state, act));
+}
+
+const CAT = { origins: "Origins", outdoors: "Outdoors", community: "Community", environmental_impact: "Environmental impact", brand_appearances: "Brand appearances", seasonal: "Seasonal" };
+const when = (iso) => { try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); } catch { return ""; } };
+
+// The stamp book for one WAGO: earned stamps in colour, the rest as muted placeholders you can tap to see how to unlock them.
+function stampBook(c, state, act) {
+  const d = state.stamps[c.mint];
+  if (!d) return h("section", { class: "wg-panel", "aria-busy": "true" }, h("h2", { class: "wg-h2" }, "Stamp book"), h("p", { class: "wg-fine" }, "Loading\u2026"));
+  if (d.error) return h("section", { class: "wg-panel" }, h("h2", { class: "wg-h2" }, "Stamp book"), h("p", { class: "wg-err" }, d.error));
+  const earned = d.stamps.filter((s) => s.earned).length, feat = new Set(d.featured), cur = d.stamps.find((s) => s.slug === state.inspect);
+  const groups = Object.keys(CAT).map((k) => [k, d.stamps.filter((s) => s.category === k)]).filter(([, l]) => l.length);
+  return h("section", { class: "wg-panel", "aria-label": "Stamp book" },
+    h("div", { class: "wg-book-h" }, h("h2", { class: "wg-h2" }, `${c.nickname && c.textReview === "ok" ? c.nickname : "WAGO #" + c.number}\u2019s stamps`), h("span", { class: "wg-fine" }, `${earned} of ${d.stamps.length} earned`)),
+    groups.map(([k, list]) => h("div", null, h("h3", { class: "wg-cat" }, CAT[k]),
+      h("ul", { class: "wg-stamps" }, list.map((s) => h("li", null,
+        h("button", { class: `wg-stamp ${s.earned ? "" : "is-locked"} ${d.fresh.has(s.slug) ? "is-new" : ""}`, "aria-pressed": String(state.inspect === s.slug), "aria-label": `${s.title}, ${s.earned ? "earned" : "locked"}`, onclick: () => act.inspect(s.slug) },
+          stampArt(s), feat.has(s.slug) && h("span", { class: "wg-star", "aria-label": "Featured" }, "\u2605"), h("span", null, s.title))))))),
+    cur && h("div", { class: "wg-inspect", role: "status" }, stampArt(cur),
+      h("div", null, h("h4", null, cur.title),
+        h("p", null, h("span", { class: `wg-pill r-${cur.rarity}` }, cur.rarity), cur.closed && h("span", { class: "wg-pill" }, "No longer available"), cur.campaign && h("span", { class: "wg-pill" }, cur.campaign)),
+        cur.description && h("p", null, cur.description),
+        cur.earned ? h("p", { class: "wg-ok" }, `Earned ${when(cur.earnedAt)}`) : h("p", null, h("b", null, "How to unlock: "), cur.requirement || "Check back soon."),
+        cur.earned && !cur.hidden && h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: state.busy || (!feat.has(cur.slug) && d.featured.length >= 3), onclick: () => act.feature(c.mint, cur.slug) }, feat.has(cur.slug) ? "Remove from Passport" : "Feature on Passport"),
+        cur.earned && !cur.hidden && !feat.has(cur.slug) && d.featured.length >= 3 && h("p", { class: "wg-fine" }, "You can feature up to 3. Remove one first."))));
 }
 
 function editor(c, state, act) {
