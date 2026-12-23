@@ -182,3 +182,74 @@ body:after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointer
 }
 
 .pp-fine a{color:inherit;font-weight:800;text-decoration:underline}
+
+/* ===== WAGO look: matches touchgrass.today/wago (forest page, cream nav, Titan One, flat orange buttons, logo-outline pattern) ===== */
+@font-face{font-family:"Titan One";src:url("/wago/fonts/titan-one.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{--ink:#10301f;--forest:#12402a;--mid:#1f5c36;--cream:#fbf1cf;--paper:#fbf1cf;--bo:#ec7b1f;--orange:#ec7b1f;--by:#f6a93b;--sun:#f6a93b;--bgd:#2f7d3a;--gold:#f6a93b;--oshadow:#a9530d;--display:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
+body{background:var(--forest);color:var(--cream);font-family:Nunito,system-ui,sans-serif;font-weight:600}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url(/wago/build/layers/watermark.webp) 0 0/560px auto repeat;opacity:.07}
+body:after{content:none}
+/* nav bar */
+.pp-top{position:sticky;top:0;background:rgba(251,244,224,.98);color:#12402a;border-bottom:0;box-shadow:0 1px 0 rgba(18,64,42,.15);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding-top:env(safe-area-inset-top,0px)}
+.pp-brand{color:#12402a;font:400 18px var(--display);letter-spacing:0}
+.pp-pill{border:2px solid #12402a;color:#12402a}
+.pp-top .pp-link{color:#12402a}
+/* headings */
+.pp-main{padding-top:30px}
+.pp-h1{font:400 clamp(44px,9vw,92px)/.98 var(--display);color:var(--cream);-webkit-text-stroke:0;text-shadow:none;letter-spacing:0;text-wrap:balance}
+.pp-sub{color:var(--cream);opacity:.88;text-shadow:none;font:700 clamp(16px,2.4vw,21px) Nunito,sans-serif;margin-top:12px}
+.pp-h2,.pp-coll-h h3,.pp-sheet h2{font:400 clamp(24px,3.6vw,32px)/1.12 var(--display);color:var(--ink);letter-spacing:0}
+/* buttons */
+.pp-btn{background:var(--bo);color:var(--ink);border:0;border-radius:16px;font:800 17px Nunito,sans-serif;box-shadow:0 4px 0 var(--oshadow);transition:transform .15s ease}
+.pp-btn:hover:not(:disabled){transform:none;box-shadow:0 4px 0 var(--oshadow)}
+.pp-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--oshadow)}
+.pp-btn-ghost{background:transparent;color:var(--cream);border:2.5px solid var(--cream);box-shadow:none}
+.pp-btn-ghost:hover:not(:disabled){box-shadow:none}.pp-btn-ghost:active:not(:disabled){box-shadow:none;transform:translateY(2px)}
+.pp-panel .pp-btn-ghost,.pp-info .pp-btn-ghost,.pp-sheet .pp-btn-ghost{color:var(--forest);border-color:var(--forest)}
+.pp-btn:focus-visible,.pp-link:focus-visible,.pp-thumb:focus-visible,.pp-pick:focus-visible,.pp-look:focus-visible{outline:3px solid var(--bo);outline-offset:3px}
+/* cream surfaces */
+.pp-panel,.pp-coll,.pp-sheet{background:var(--cream);color:var(--ink);border:0;border-radius:28px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.pp-fine{color:#5a5030}.pp-err{color:#a3361b}.pp-pogline{color:var(--ink)}
+.pp-coll .pp-link,.pp-link{color:var(--mid)}
+.pp-card{background:var(--cream);color:var(--ink);border:0;border-radius:32px;box-shadow:0 18px 40px rgba(0,0,0,.3);padding:16px}
+.pp-art{border:0;border-radius:24px;background:var(--forest);box-shadow:none}
+.pp-plate{background:var(--bo);color:var(--ink);border:3px solid var(--cream);border-radius:14px;font:400 clamp(13px,2.2vw,21px) var(--display);letter-spacing:.02em;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pp-eyebrow{background:var(--bo);color:var(--ink);border:0;border-radius:999px;padding:6px 16px;font:800 13px Nunito,sans-serif;letter-spacing:.16em;box-shadow:none}
+.pp-name{color:var(--forest);font:400 clamp(34px,5.4vw,60px)/1.02 var(--display);-webkit-text-stroke:0;text-shadow:none}
+.pp-edit input{border:2px solid var(--forest);background:#fff;color:var(--ink)}
+.pp-stat{background:rgba(18,64,42,.07);border:0;border-radius:18px;box-shadow:none}
+.pp-stat:nth-child(2),.pp-stat:nth-child(3),.pp-stat:nth-child(4){background:rgba(18,64,42,.07)}
+.pp-stat b{font:400 clamp(28px,4vw,42px)/1.1 var(--display);color:var(--bo)}
+.pp-stat:nth-child(even) b{color:var(--bgd)}
+.pp-stat span{color:var(--ink);font-weight:800}
+.pp-sunbadge{background:var(--by);border:0}.pp-grassbadge{background:var(--bgd);border:0}
+.pp-seal-img,.pp-mascot{filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+/* style switch */
+.pp-looks{color:var(--cream);text-shadow:none}
+.pp-look{border:2px solid var(--cream);background:transparent;color:var(--cream);box-shadow:none;font:800 14px Nunito,sans-serif}
+.pp-look.on{background:var(--bo);border-color:var(--bo);color:var(--ink)}
+/* collection */
+.pp-thumb{background:#fff;border:2px solid rgba(18,64,42,.18);border-radius:16px;box-shadow:none}
+.pp-thumb.on{border-color:var(--bo);box-shadow:0 0 0 3px rgba(236,123,31,.35)}
+.pp-thumb em{background:var(--bo);border:0;color:var(--ink)}
+.pp-skel-art{background:linear-gradient(90deg,#eadfba,#f6edcf,#eadfba);background-size:200% 100%}
+/* modal */
+.pp-modal{background:rgba(8,26,16,.65)}
+.pp-pick{border:2px solid var(--forest);background:#fff;color:var(--forest);box-shadow:none;border-radius:14px}
+/* calm layout */
+.pp-card.pp-calm{background:none;box-shadow:none}
+.pp-calm .pp-art{border:0;border-radius:24px;box-shadow:0 0 0 8px var(--cream),0 22px 44px rgba(0,0,0,.4)}
+.pp-calm .pp-info{background:var(--cream);border:0;border-radius:30px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.pp-calm .pp-info:after{border:2px dashed rgba(18,64,42,.2)}
+.pp-calm .pp-kicker{background:var(--bo);color:var(--ink);border-bottom:0;-webkit-text-stroke:0;font:400 clamp(18px,2.6vw,26px) var(--display);letter-spacing:.2em}
+.pp-calm .pp-eyebrow{background:var(--cream);color:var(--ink);box-shadow:none}
+.pp-calm .pp-name,.pp-calm .pp-edit{color:var(--forest)}
+.pp-calm .pp-stat b{font:400 clamp(26px,3.4vw,42px)/1.05 var(--display);color:var(--bo)}
+.pp-calm .pp-stat:nth-child(even) b{color:var(--bgd)}
+.pp-calm .pp-stat-ic{filter:drop-shadow(0 3px 0 rgba(0,0,0,.2))}
+.pp-strip img{border:2px solid rgba(18,64,42,.25);box-shadow:none}
+.pp-strip b{background:var(--forest);font:400 15px var(--display)}
+@media(max-width:760px){
+  .pp-dock{background:linear-gradient(180deg,rgba(18,64,42,0),rgba(18,64,42,.97) 40%)}
+  .pp-calm .pp-art{box-shadow:0 0 0 6px var(--cream),0 16px 32px rgba(0,0,0,.4)}
+}
