@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/wago/:n(\\d{1,4})", "destination": "/api/wago/page?n=:n" }
+  ],
+  "redirects": [
+    { "source": "/wago/build", "destination": "/wago/", "permanent": false },
+    { "source": "/wago/build/", "destination": "/wago/", "permanent": false }
+  ]
+}
