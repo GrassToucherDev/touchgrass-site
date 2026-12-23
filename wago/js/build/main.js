@@ -23,17 +23,25 @@ const bar = document.getElementById("bw-bar");
 // Layout measured once per resize: where the character canvas sits, and where on screen the camera should aim.
 let M = null;
 function measure() {
-  const w = cam.offsetWidth, desktop = innerWidth >= 900;
-  M = { desktop, w, cx: cam.offsetLeft + w / 2, cy: cam.offsetTop + w / 2, fx: innerWidth * (desktop ? 0.68 : 0.5), fy: innerHeight * (desktop ? 0.5 : 0.62) };
+  const w = cam.offsetWidth, desktop = innerWidth >= 900, H = sticky.offsetHeight;
+  const nav = document.querySelector(".bw-top").offsetHeight;
+  M = { desktop, H, w, cx: cam.offsetLeft + w / 2, cy: cam.offsetTop + w / 2, fx: innerWidth * (desktop ? 0.68 : 0.5), fy: H * (desktop ? 0.5 : 0.62), safeTop: nav + (desktop ? 20 : 120) };
 }
 // Camera target for a feature. The canvas's bottom edge (where the body is cut) must never come up into view,
 // so the vertical shift is clamped; at scale 1 the WAGO simply rests in its default spot.
 const aim = (c0) => {
-  const c = { ...c0, s: c0.s === 1 ? 1 : 1 + (c0.s - 1) * (M.desktop ? 0.6 : 1) }; // gentler zoom on wide screens
-  if (c.s === 1) return { s: 1, tx: M.fx - M.cx, ty: 0 };
-  const ty = M.fy - M.cy + (0.5 - c.fy) * M.w * c.s;
-  const floor = innerHeight - M.cy - (M.w * c.s) / 2 + M.w * c.s * 0.03; // keeps the bottom edge below the screen
-  return { s: c.s, tx: M.fx - M.cx + (0.5 - c.fx) * M.w * c.s, ty: Math.max(ty, floor) };
+  if (c0.s === 1) return { s: 1, tx: M.fx - M.cx, ty: 0 };
+  const scale = (s) => 1 + (s - 1) * (M.desktop ? 0.6 : 1); // gentler zoom on wide screens
+  const at = (s) => {
+    const k = scale(s), ty0 = M.fy - M.cy + (0.5 - c0.fy) * M.w * k;
+    const floor = M.H - M.cy - (M.w * k) / 2 + M.w * k * 0.03; // keeps the cut bottom edge below the screen
+    const ty = Math.max(ty0, floor);
+    return { s: k, tx: M.fx - M.cx + (0.5 - c0.fx) * M.w * k, ty, top: M.cy + ty + ((c0.top ?? 1) - 0.5) * M.w * k };
+  };
+  let s = c0.s, r = at(s);
+  // A feature with a `top` (the hat) must not climb under the header: zoom out until it fits (never below 1).
+  while (c0.top != null && s > 1 && r.top < M.safeTop) { s = Math.max(1, s - 0.05); r = at(s); }
+  return r;
 };
 
 let target = 0, sp = 0, raf = 0, chapter = -1, color = null;
@@ -43,7 +51,7 @@ const reduced = prefersReducedMotion();
 function paint(p) {
   ORDER.forEach((kind, k) => {
     const el = pinned.layers[kind]; if (!el) return;
-    const e = reduced ? 1 : ease(clamp01((p * N - k) * 1.8));
+    const e = reduced ? 1 : ease(clamp01((p * N - k) * 3));
     el.style.opacity = String(e);
     el.style.transform = `translate3d(0,${(1 - e) * -6}%,0) scale(${1 + (1 - e) * 0.05})`;
   });
