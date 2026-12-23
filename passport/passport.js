@@ -3,7 +3,7 @@
 // download a 1600×900 PNG. Ownership is verified server-side (/api/passport/collection); this page never
 // trusts NFT data from the browser. Plain JavaScript, no framework. NFT names come from chain data, so they
 // are only ever written with textContent / attributes, never innerHTML.
-import { renderPassport, canvasToBlob } from "./card.js";
+import { renderPassport, canvasToBlob } from "./card.js?v=2";
 
 const NAME_MAX = 24, DEFAULT_NAME = "WAGO Collector";
 const $ = (id) => document.getElementById(id);
