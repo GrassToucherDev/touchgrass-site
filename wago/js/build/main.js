@@ -16,7 +16,7 @@ const cam = document.getElementById("bw-cam");
 const pinned = createStage(document.getElementById("bw-stage"), DEFAULT, { skipBg: true });
 const copies = [...section.querySelectorAll(".bw-copy")];
 const words = [...section.querySelectorAll(".bw-giant span")];
-const giant = section.querySelector(".bw-giant");
+const giants = [...section.querySelectorAll(".bw-giant")];
 const count = document.getElementById("bw-count");
 const bar = document.getElementById("bw-bar");
 
@@ -53,11 +53,11 @@ function paint(p) {
   if (i !== chapter) {
     chapter = i; section.dataset.ch = String(i + 1);
     copies.forEach((el, k) => el.toggleAttribute("data-active", k === i));
-    words.forEach((el, k) => { el.dataset.state = k < i ? "up" : k > i ? "down" : "in"; });
+    words.forEach((el, k) => { const w = k % N; el.dataset.state = w < i ? "up" : w > i ? "down" : "in"; }); // both copies of the word
     count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
   }
   bar.style.transform = `scaleX(${p})`;
-  giant.style.transform = `translate3d(${(0.5 - p) * 70}px,0,0)`; // the big word drifts a little against the scroll
+  giants.forEach((g) => { g.style.transform = `translate3d(${(0.5 - p) * 70}px,0,0)`; }); // both copies move together so the outline sits exactly on the solid word // the big word drifts a little against the scroll
   return i === N - 1 && local > 0.55 ? FULL : CAM[i];
 }
 
