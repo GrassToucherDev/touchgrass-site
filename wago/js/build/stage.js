@@ -1,10 +1,11 @@
 // A stack of trait images drawn back to front. Presentation only: knows nothing about scroll or buttons.
 import { ORDER, src } from "./layers.js";
 
-export function createStage(container, traits) {
+export function createStage(container, traits, { skipBg = false } = {}) {
   const layers = {};
   container.classList.add("bw-stack");
   for (const kind of ORDER) {
+    if (skipBg && kind === "bg") continue;
     if (traits[kind] == null) { const w = document.createElement("div"); w.className = `bw-layer bw-${kind}`; container.append(w); layers[kind] = w; continue; }
     const wrap = document.createElement("div");
     wrap.className = `bw-layer bw-${kind}`;
@@ -15,7 +16,8 @@ export function createStage(container, traits) {
   }
   // Swap one layer's art with a short crossfade; the new image is fully loaded before it appears.
   function swap(kind, n) {
-    const wrap = layers[kind], old = wrap.lastElementChild;
+    const wrap = layers[kind]; if (!wrap) return;
+    const old = wrap.lastElementChild;
     if (n == null) { wrap.replaceChildren(); return; } // part switched off
     if (old && old.dataset.n === String(n)) return;
     const next = new Image();

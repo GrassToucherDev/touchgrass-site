@@ -1,40 +1,81 @@
-// Build-a-WAGO page controller: scroll progress -> which layer is in, which chapter is showing.
-import { pinChapters } from "../motion/pinned-chapters.js";
+// Build-a-WAGO page controller. Scroll sets a target; everything eases toward it each frame (the "buttery" feel).
+import { pinChapters, prefersReducedMotion } from "../motion/pinned-chapters.js";
 import { reveal } from "../motion/reveal.js";
-import { ORDER, DEFAULT, TABS, OPTIONAL, POOL, src, shuffled } from "./layers.js";
+import { ORDER, DEFAULT, TABS, OPTIONAL, POOL, BG, CAM, FULL, WORDS, src, shuffled } from "./layers.js";
 import { createStage } from "./stage.js";
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const N = ORDER.length;
+const FINAL_BG = BG[DEFAULT.bg];
+const COLOR_RUN = [BG[3], BG[1], FINAL_BG]; // chapter 1 cycles orange, charcoal, then settles on the final color
 
 const section = document.getElementById("bw");
-const pinned = createStage(document.getElementById("bw-stage"), DEFAULT);
+const sticky = section.querySelector(".bw-sticky");
+const cam = document.getElementById("bw-cam");
+const pinned = createStage(document.getElementById("bw-stage"), DEFAULT, { skipBg: true });
 const copies = [...section.querySelectorAll(".bw-copy")];
-const num = document.getElementById("bw-num");
+const words = [...section.querySelectorAll(".bw-giant span")];
+const giant = section.querySelector(".bw-giant");
 const count = document.getElementById("bw-count");
 const bar = document.getElementById("bw-bar");
-let current = -1;
 
-pinChapters(section, (p) => {
-  // Each layer finishes arriving about the middle of its chapter, so the last one still has a beat to rest.
+// Layout measured once per resize: where the character canvas sits, and where on screen the camera should aim.
+let M = null;
+function measure() {
+  const w = cam.offsetWidth, desktop = innerWidth >= 900;
+  M = { desktop, w, cx: cam.offsetLeft + w / 2, cy: cam.offsetTop + w / 2, fx: innerWidth * (desktop ? 0.68 : 0.5), fy: innerHeight * (desktop ? 0.5 : 0.62) };
+}
+// Camera target for a feature. The canvas's bottom edge (where the body is cut) must never come up into view,
+// so the vertical shift is clamped; at scale 1 the WAGO simply rests in its default spot.
+const aim = (c0) => {
+  const c = { ...c0, s: c0.s === 1 ? 1 : 1 + (c0.s - 1) * (M.desktop ? 0.6 : 1) }; // gentler zoom on wide screens
+  if (c.s === 1) return { s: 1, tx: M.fx - M.cx, ty: 0 };
+  const ty = M.fy - M.cy + (0.5 - c.fy) * M.w * c.s;
+  const floor = innerHeight - M.cy - (M.w * c.s) / 2 + M.w * c.s * 0.03; // keeps the bottom edge below the screen
+  return { s: c.s, tx: M.fx - M.cx + (0.5 - c.fx) * M.w * c.s, ty: Math.max(ty, floor) };
+};
+
+let target = 0, sp = 0, raf = 0, chapter = -1, color = null;
+let camNow = null;
+const reduced = prefersReducedMotion();
+
+function paint(p) {
   ORDER.forEach((kind, k) => {
-    const e = ease(clamp01((p * N - k) * 1.8));
-    const el = pinned.layers[kind];
+    const el = pinned.layers[kind]; if (!el) return;
+    const e = reduced ? 1 : ease(clamp01((p * N - k) * 1.8));
     el.style.opacity = String(e);
-    const lift = kind === "bg" ? 0 : (1 - e) * -7, zoom = kind === "bg" ? 1 + (1 - e) * 0.12 : 1 + (1 - e) * 0.06;
-    el.style.transform = `translate3d(0,${lift}%,0) scale(${zoom})`;
+    el.style.transform = `translate3d(0,${(1 - e) * -6}%,0) scale(${1 + (1 - e) * 0.05})`;
   });
-  const i = Math.min(N - 1, Math.floor(p * N));
-  bar.style.transform = `scaleX(${p})`;
-  if (i !== current) {
-    current = i;
-    section.dataset.ch = String(i + 1);
-    copies.forEach((c, k) => c.toggleAttribute("data-active", k === i));
-    const label = String(i + 1).padStart(2, "0");
-    num.textContent = label; count.textContent = `${label} / ${String(N).padStart(2, "0")}`;
+  const i = Math.min(N - 1, Math.floor(p * N)), local = p * N - i;
+  const c = i === 0 ? COLOR_RUN[Math.min(2, Math.floor(local * 3))] : FINAL_BG;
+  if (c !== color) { color = c; sticky.style.setProperty("--bgc", c.bg); sticky.style.setProperty("--fgc", c.fg); }
+  if (i !== chapter) {
+    chapter = i; section.dataset.ch = String(i + 1);
+    copies.forEach((el, k) => el.toggleAttribute("data-active", k === i));
+    words.forEach((el, k) => { el.dataset.state = k < i ? "up" : k > i ? "down" : "in"; });
+    count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
   }
-});
+  bar.style.transform = `scaleX(${p})`;
+  giant.style.transform = `translate3d(${(0.5 - p) * 70}px,0,0)`; // the big word drifts a little against the scroll
+  return i === N - 1 && local > 0.55 ? FULL : CAM[i];
+}
+
+function tick() {
+  raf = 0;
+  sp += (target - sp) * 0.14; if (Math.abs(target - sp) < 0.0004) sp = target;
+  const want = aim(paint(sp)); camNow = camNow || { ...want };
+  let moving = sp !== target;
+  for (const k of ["s", "tx", "ty"]) { const d = want[k] - camNow[k]; if (Math.abs(d) > 0.002 * (k === "s" ? 1 : 100)) { camNow[k] += d * 0.1; moving = true; } else camNow[k] = want[k]; }
+  cam.style.transform = `translate3d(${camNow.tx}px,${camNow.ty}px,0) scale(${camNow.s})`;
+  if (moving) raf = requestAnimationFrame(tick);
+}
+const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+measure();
+addEventListener("resize", () => { measure(); camNow = null; wake(); });
+if (reduced) { sp = target = 1; measure(); paint(1); cam.style.transform = "none"; }
+pinChapters(section, (p) => { if (reduced) return; target = p; wake(); });
 
 // "Build your own" section: pick a trait per part, shuffle, or download the result.
 const play = createStage(document.getElementById("bw-play"), DEFAULT);
