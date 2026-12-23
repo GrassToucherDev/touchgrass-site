@@ -13,7 +13,7 @@ export const POOL = {
 export const TABS = [["bg", "Background"], ["clothes", "Clothes"], ["mouth", "Mouth"], ["eyes", "Eyes"], ["hat", "Hat"]];
 export const OPTIONAL = new Set(["clothes", "hat"]);
 export const src = (kind, n) => `/wago/build/layers/${kind}-${n}.webp`;
-export const DEFAULT = { bg: 3, skin: 13, clothes: 8, mouth: 70, eyes: 77, hat: 112 };
+export const DEFAULT = { bg: 2, skin: 13, clothes: 8, mouth: 70, eyes: 77, hat: 112 };
 export function shuffled(current, rnd = Math.random) {
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   for (let tries = 0; tries < 20; tries++) {
@@ -22,3 +22,17 @@ export function shuffled(current, rnd = Math.random) {
   }
   return current;
 }
+
+// Solid backdrop colors (sampled from the real background layers) and the text color that reads on each.
+export const BG = { 3: { name: "orange", bg: "#ea7500", fg: "#10301f" }, 2: { name: "green", bg: "#69ae35", fg: "#10301f" }, 1: { name: "charcoal", bg: "#474747", fg: "#fbf1cf" } };
+// Camera targets per chapter: where on the 840px canvas to look (fx, fy as 0..1) and how far to zoom. Measured from the trait art.
+export const CAM = [
+  { fx: 0.5, fy: 0.62, s: 1 },     // 01 color
+  { fx: 0.5, fy: 0.60, s: 1 },     // 02 skin
+  { fx: 0.5, fy: 0.82, s: 1.25 },  // 03 clothes
+  { fx: 0.5, fy: 0.69, s: 1.55 },  // 04 mouth
+  { fx: 0.5, fy: 0.58, s: 1.55 },  // 05 eyes
+  { fx: 0.5, fy: 0.38, s: 1.4 },   // 06 hat
+];
+export const FULL = { fx: 0.5, fy: 0.62, s: 1 };
+export const WORDS = ["COLOR", "WAGO", "DRESS", "SMILE", "LOOK", "TOP"];
