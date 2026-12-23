@@ -2,7 +2,7 @@
 // Order is draw order (back to front). Pairs that look wrong together are excluded here, not in the view code.
 export const ORDER = ["bg", "skin", "clothes", "mouth", "eyes", "hat"];
 export const POOL = {
-  bg: [9, 10, 1, 6],
+  bg: [3, 2, 1], // orange, green, charcoal (solid colors)
   skin: [13],
   clothes: [8, 57, 31, 58, 40, 65],
   mouth: [70, 72],
@@ -13,7 +13,7 @@ export const POOL = {
 export const TABS = [["bg", "Background"], ["clothes", "Clothes"], ["mouth", "Mouth"], ["eyes", "Eyes"], ["hat", "Hat"]];
 export const OPTIONAL = new Set(["clothes", "hat"]);
 export const src = (kind, n) => `/wago/build/layers/${kind}-${n}.webp`;
-export const DEFAULT = { bg: 9, skin: 13, clothes: 8, mouth: 70, eyes: 77, hat: 112 };
+export const DEFAULT = { bg: 3, skin: 13, clothes: 8, mouth: 70, eyes: 77, hat: 112 };
 export function shuffled(current, rnd = Math.random) {
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   for (let tries = 0; tries < 20; tries++) {
