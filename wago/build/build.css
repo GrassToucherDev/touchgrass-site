@@ -18,8 +18,8 @@ a{color:inherit}
 @keyframes bw-bob{50%{transform:translateY(8px)}}
 
 /* Pinned chapters: full-bleed color, giant word, big cut-out WAGO, camera moves */
-.bw{position:relative;height:700svh;--giant:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
-.bw-sticky{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--bgc,#ea7500);color:var(--fgc,#10301f);transition:background-color .55s ease,color .55s ease}
+.bw{position:relative;height:700vh;height:700lvh;--giant:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
+.bw-sticky{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bgc,#ea7500);color:var(--fgc,#10301f);transition:background-color .3s ease,color .3s ease}
 .bw-giant{position:absolute;left:0;right:0;top:50svh;height:.92em;margin-top:-.46em;font:400 clamp(90px,23.5vw,420px)/.92 var(--giant);text-transform:uppercase;text-align:center;overflow:hidden;opacity:.22;pointer-events:none;user-select:none;will-change:transform}
 .bw-giant span{position:absolute;inset:0;transition:transform .7s cubic-bezier(.7,0,.2,1)}
 /* Outlined copy of the word drawn IN FRONT of the character, so the word never disappears behind it. */
@@ -34,8 +34,8 @@ a{color:inherit}
 .bw-play .bw-layer{opacity:1}
 .bw-layer img.bw-in{opacity:0}
 .bw-copies{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));height:20svh;z-index:2;pointer-events:none}
-.bw-copy{position:absolute;inset:0 max(20px,env(safe-area-inset-left));text-align:center;opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}
-.bw-copy[data-active]{opacity:1;transform:none}
+.bw-copy{position:absolute;inset:0 max(20px,env(safe-area-inset-left));text-align:center;opacity:0;transform:translateY(16px);transition:opacity .18s ease,transform .18s ease}
+.bw-copy[data-active]{opacity:1;transform:none;transition:opacity .4s ease .2s,transform .4s ease .2s}
 .bw-copy h2{margin:0 0 6px;font:400 clamp(30px,8.6vw,58px)/1.02 var(--giant);text-transform:uppercase}
 .bw-copy p{margin:0 auto;max-width:30ch;font:700 clamp(16px,2.2vw,20px)/1.4 Nunito,system-ui,sans-serif}
 .bw-hud{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;font:800 12px Nunito,sans-serif;letter-spacing:.08em}

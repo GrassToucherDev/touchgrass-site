@@ -29,10 +29,10 @@ export const BG = { 3: { name: "orange", bg: "#ea7500", fg: "#10301f" }, 2: { na
 export const CAM = [
   { fx: 0.5, fy: 0.62, s: 1 },     // 01 color
   { fx: 0.5, fy: 0.60, s: 1 },     // 02 skin
-  { fx: 0.5, fy: 0.82, s: 1.25 },  // 03 clothes
-  { fx: 0.5, fy: 0.69, s: 1.55 },  // 04 mouth
-  { fx: 0.5, fy: 0.58, s: 1.55 },  // 05 eyes
-  { fx: 0.5, fy: 0.38, s: 1.4 },   // 06 hat
+  { fx: 0.5, fy: 0.82, s: 1.25, top: 0.23 },  // 03 clothes
+  { fx: 0.5, fy: 0.69, s: 1.55, top: 0.23 },  // 04 mouth
+  { fx: 0.5, fy: 0.58, s: 1.55, top: 0.23 },  // 05 eyes
+  { fx: 0.5, fy: 0.38, s: 1.4, top: 0.04 },   // 06 hat (top = where its highest point sits on the canvas)
 ];
 export const FULL = { fx: 0.5, fy: 0.62, s: 1 };
 export const WORDS = ["COLOR", "WAGO", "DRESS", "SMILE", "LOOK", "TOP"];
