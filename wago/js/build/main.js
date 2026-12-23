@@ -87,7 +87,7 @@ if (reduced) { sp = target = 1; measure(); paint(1); cam.style.transform = "none
 pinChapters(section, (p) => { if (reduced) return; target = p; wake(); });
 
 // "Build your own" section: pick a trait per part, shuffle, or download the result.
-const play = createStage(document.getElementById("bw-play"), START);
+const play = createStage(document.getElementById("bw-play"), START, { watermark: true });
 const state = { ...START };
 let tab = TABS[0][0];
 const tabsEl = document.getElementById("bw-tabs"), optsEl = document.getElementById("bw-opts");
@@ -116,7 +116,7 @@ renderPicker();
 document.getElementById("bw-shuffle").addEventListener("click", () => { Object.assign(state, shuffled(state)); play.setTraits(state); renderPicker(); });
 document.getElementById("bw-download").addEventListener("click", async () => {
   const blob = await play.toBlob(); if (!blob) return;
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-wago-sample.png"; document.body.append(a); a.click(); a.remove();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "wago-sample.png"; document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 

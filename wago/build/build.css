@@ -93,3 +93,6 @@ html:not(.js) .bw-copy,.bw.is-static .bw-copy{position:static;opacity:1;transfor
 .bw-opt:focus-visible,.bw-tabs button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .bw-panel .bw-row{margin-top:18px}.bw-links{margin-top:28px}
 @media (min-width:860px){.bw-builder{flex-direction:row;align-items:flex-start;justify-content:center;gap:40px}.bw-panel{text-align:left;padding-top:6px}.bw-opts{text-align:center}.bw-panel .bw-row{justify-content:flex-start}}
+
+/* Logo watermark: tiled outlines on the background of builder output (also drawn into downloads) */
+.bw-mark{position:absolute;inset:0;pointer-events:none;opacity:.42;background:url(layers/watermark.webp) 0 0/40.7% auto repeat}
