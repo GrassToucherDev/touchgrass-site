@@ -36,3 +36,9 @@ export const CAM = [
 ];
 export const FULL = { fx: 0.5, fy: 0.62, s: 1 };
 export const WORDS = ["COLOR", "WAGO", "DRESS", "SMILE", "LOOK", "TOP"];
+
+// A full look (every part present) picked at random, used for the scroll and as the builder's starting point.
+export function randomLook(rnd = Math.random) {
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  return Object.fromEntries(ORDER.map((k) => [k, pick(POOL[k])]));
+}

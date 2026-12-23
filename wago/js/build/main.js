@@ -1,19 +1,20 @@
 // Build-a-WAGO page controller. Scroll sets a target; everything eases toward it each frame (the "buttery" feel).
 import { pinChapters, prefersReducedMotion } from "../motion/pinned-chapters.js";
 import { reveal } from "../motion/reveal.js";
-import { ORDER, DEFAULT, TABS, OPTIONAL, POOL, BG, CAM, FULL, WORDS, src, shuffled } from "./layers.js";
+import { ORDER, TABS, OPTIONAL, POOL, BG, CAM, FULL, src, shuffled, randomLook } from "./layers.js";
 import { createStage } from "./stage.js";
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const N = ORDER.length;
-const FINAL_BG = BG[DEFAULT.bg];
-const COLOR_RUN = [BG[3], BG[1], FINAL_BG]; // chapter 1 cycles orange, charcoal, then settles on the final color
+const START = randomLook(); // a different WAGO on every visit
+const FINAL_BG = BG[START.bg];
+const COLOR_RUN = [...Object.entries(BG).filter(([k]) => Number(k) !== START.bg).map(([, v]) => v), FINAL_BG]; // chapter 1 cycles the other colors, then settles on this one
 
 const section = document.getElementById("bw");
 const sticky = section.querySelector(".bw-sticky");
 const cam = document.getElementById("bw-cam");
-const pinned = createStage(document.getElementById("bw-stage"), DEFAULT, { skipBg: true });
+const pinned = createStage(document.getElementById("bw-stage"), START, { skipBg: true });
 const copies = [...section.querySelectorAll(".bw-copy")];
 const words = [...section.querySelectorAll(".bw-giant span")];
 const giants = [...section.querySelectorAll(".bw-giant")];
@@ -57,7 +58,7 @@ function paint(p) {
   });
   const i = Math.min(N - 1, Math.floor(p * N)), local = p * N - i;
   const c = i === 0 ? COLOR_RUN[Math.min(2, Math.floor(local * 3))] : FINAL_BG;
-  if (c !== color) { color = c; sticky.style.setProperty("--bgc", c.bg); sticky.style.setProperty("--fgc", c.fg); }
+  if (c !== color) { color = c; /* set on the section, so any gap under the sticky stage is the same color */ section.style.setProperty("--bgc", c.bg); section.style.setProperty("--fgc", c.fg); }
   if (i !== chapter) {
     chapter = i; section.dataset.ch = String(i + 1);
     copies.forEach((el, k) => el.toggleAttribute("data-active", k === i));
@@ -86,8 +87,8 @@ if (reduced) { sp = target = 1; measure(); paint(1); cam.style.transform = "none
 pinChapters(section, (p) => { if (reduced) return; target = p; wake(); });
 
 // "Build your own" section: pick a trait per part, shuffle, or download the result.
-const play = createStage(document.getElementById("bw-play"), DEFAULT);
-const state = { ...DEFAULT };
+const play = createStage(document.getElementById("bw-play"), START);
+const state = { ...START };
 let tab = TABS[0][0];
 const tabsEl = document.getElementById("bw-tabs"), optsEl = document.getElementById("bw-opts");
 const thumb = (kind, n) => {

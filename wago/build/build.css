@@ -18,8 +18,8 @@ a{color:inherit}
 @keyframes bw-bob{50%{transform:translateY(8px)}}
 
 /* Pinned chapters: full-bleed color, giant word, big cut-out WAGO, camera moves */
-.bw{position:relative;height:700vh;height:700lvh;--giant:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
-.bw-sticky{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--bgc,#ea7500);color:var(--fgc,#10301f);transition:background-color .3s ease,color .3s ease}
+.bw{position:relative;height:700vh;height:700lvh;background:var(--bgc,#ea7500);color:var(--fgc,#10301f);transition:background-color .3s ease,color .3s ease;--giant:"Titan One",Fredoka,Nunito,system-ui,sans-serif}
+.bw-sticky{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
 .bw-giant{position:absolute;left:0;right:0;top:50svh;height:.92em;margin-top:-.46em;font:400 clamp(90px,23.5vw,420px)/.92 var(--giant);text-transform:uppercase;text-align:center;overflow:hidden;opacity:.22;pointer-events:none;user-select:none;will-change:transform}
 .bw-giant span{position:absolute;inset:0;transition:transform .7s cubic-bezier(.7,0,.2,1)}
 /* Outlined copy of the word drawn IN FRONT of the character, so the word never disappears behind it. */
@@ -69,6 +69,7 @@ a{color:inherit}
 /* No JS, or reduced motion: no pinning, no scroll animation; the finished WAGO and all six steps, stacked. */
 html:not(.js) .bw,.bw.is-static{height:auto}
 html:not(.js) .bw-sticky,.bw.is-static .bw-sticky{position:static;height:auto;overflow:visible;padding:96px max(20px,env(safe-area-inset-left)) 48px;display:grid;gap:24px;justify-items:center;background:var(--bgc,#69ae35);transition:none}
+html:not(.js) .bw,.bw.is-static{background:var(--bgc,#69ae35)}
 html:not(.js) .bw-giant,.bw.is-static .bw-giant,.bw.is-static .bw-hud,html:not(.js) .bw-hud{display:none}
 html:not(.js) .bw-cam,.bw.is-static .bw-cam{position:relative;left:auto;bottom:auto;width:min(86vw,420px);transform:none!important}
 html:not(.js) .bw-layer,.bw.is-static .bw-layer{opacity:1}
