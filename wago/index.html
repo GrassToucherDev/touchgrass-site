@@ -39,11 +39,20 @@
   <section class="bw-yours">
     <div class="bw-word" aria-hidden="true">WAGO</div>
     <div class="bw-yours-in">
-      <div class="bw-play" id="bw-play" role="img" aria-label="A shuffled WAGO"></div>
-      <h2 data-reveal>Make a few.</h2>
-      <p class="bw-lede" data-reveal>These are samples from the trait set, shuffled. Yours will be its own mix.</p>
-      <div class="bw-row" data-reveal>
-        <button class="bw-btn" id="bw-shuffle" type="button">Shuffle</button>
+      <h2 data-reveal>Build your own.</h2>
+      <p class="bw-lede" data-reveal>Pick a part, pick a look. These are samples from the trait set.</p>
+      <div class="bw-builder" data-reveal>
+        <div class="bw-play" id="bw-play" role="img" aria-label="Your WAGO sample"></div>
+        <div class="bw-panel">
+          <div class="bw-tabs" id="bw-tabs" role="tablist" aria-label="Part to change"></div>
+          <div class="bw-opts" id="bw-opts" aria-live="polite"></div>
+          <div class="bw-row">
+            <button class="bw-btn" id="bw-shuffle" type="button">Shuffle</button>
+            <button class="bw-btn bw-ghost" id="bw-download" type="button">Download</button>
+          </div>
+        </div>
+      </div>
+      <div class="bw-row bw-links" data-reveal>
         <a class="bw-btn bw-ghost" href="/passport/">Get your Passport</a>
         <a class="bw-btn bw-ghost" href="/wago/app/">Manage your WAGOs</a>
       </div>
