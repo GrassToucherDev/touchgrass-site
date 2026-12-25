@@ -1,9 +1,10 @@
 // Admin presentation only: turns state into DOM and calls back through `act`. All text is set as text, never HTML.
 import { h } from "../dom.js";
+import { bulkPanel } from "./events.js";
 
 const CATS = [["origins", "Origins"], ["outdoors", "Outdoors"], ["community", "Community"], ["environmental_impact", "Environmental impact"], ["brand_appearances", "Brand appearances"], ["seasonal", "Seasonal"]];
 const RARITY = ["common", "uncommon", "rare", "legendary"], STATUS = ["draft", "active", "retired"];
-const SOURCES = { automatic: [["onchain", "On-chain ownership"], ["proof_of_grass", "Proof of Grass"], ["harvest", "Harvest"]], manual: [["admin_review", "Admin review"], ["event_code", "Event code"]] };
+const SOURCES = { automatic: [["onchain", "On-chain ownership"], ["proof_of_grass", "Proof of Grass"], ["harvest", "Harvest"], ["studio", "Studio export"]], manual: [["admin_review", "Admin review"], ["event_code", "Event code"]] };
 const date = (iso) => (iso ? String(iso).slice(0, 10) : "");
 const when = (iso) => { try { return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); } catch { return ""; } };
 
@@ -16,7 +17,7 @@ export function signin(act, wallets, note) {
 }
 
 export function shell(S, act, body) {
-  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["studio", "Studio"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
+  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["events", "Events"], ["studio", "Studio"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
   return h("div", null,
     h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "WAGO admin"), h("button", { class: "wg-link", onclick: act.signOut }, `Sign out (${S.role})`)),
     h("div", { class: "wg-tabs", role: "group", "aria-label": "Sections" }, tabs.map(([k, l]) => h("button", { class: "wg-tab", "aria-pressed": String(S.tab === k), onclick: () => act.tab(k) }, l))),
@@ -59,6 +60,7 @@ function character(S, act) {
 export function stamps(S, act) {
   return h("section", { class: "wg-panel" }, h("div", { class: "wg-row", style: "justify-content:space-between" }, h("h2", { class: "wg-h2" }, "Stamps"), h("button", { class: "wg-btn wg-btn-sm", onclick: () => act.editStamp({}) }, "New stamp")),
     S.form && stampForm(S, act),
+    bulkPanel(S, act),
     h("div", { class: "wg-scroll" }, h("table", { class: "wg-table" }, h("thead", null, h("tr", null, ["Stamp", "Category", "Issued", "Verified by", "Status", ""].map((t) => h("th", null, t)))),
       h("tbody", null, (S.stampList || []).map((s) => h("tr", null, h("td", null, h("span", { style: "display:inline-flex;align-items:center;gap:10px" }, h("img", { src: `/wago/stamps/${s.art_key || s.slug}.webp`, alt: "", width: "36", height: "36", onerror: (e) => e.target.remove() }), s.title, s.hidden && " (hidden)", s.bound_to === "holder" && " (holder)")), h("td", null, (CATS.find((c) => c[0] === s.category) || [])[1]), h("td", null, s.issuance), h("td", null, s.verification_source),
         h("td", null, h("span", { class: `wg-chip s-${s.status}` }, s.status)), h("td", null, h("button", { class: "wg-link", onclick: () => act.editStamp(s) }, "Edit"))))))));

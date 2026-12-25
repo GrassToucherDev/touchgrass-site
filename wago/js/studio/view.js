@@ -1,7 +1,7 @@
 // The Studio panel inside the holder dashboard. One persistent element per WAGO: the dashboard re-renders often,
 // so this keeps its own state and canvases instead of rebuilding them.
 import { h } from "../dom.js";
-import { getBlob } from "../api.js";
+import { getBlob, api } from "../api.js";
 import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "./templates.js";
 import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates } from "./assets.js";
@@ -80,19 +80,21 @@ function build(c0) {
   const mark = () => gridBox.querySelectorAll(".wg-tpl").forEach((b) => b.setAttribute("aria-pressed", String(b.querySelector("canvas").dataset.slug === st.slug)));
   function pick(p) { Object.assign(st, p); const v = visible(); if (!v.some((t) => t.slug === st.slug)) st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; paint(); }
 
+  // Tells the server a real image was made (earns First Share once). Never blocks or breaks the download.
+  function noteExport() { api.studioExport(c.mint).then((r) => { if (r && r.awarded) window.dispatchEvent(new CustomEvent("wago:stamp-earned", { detail: { mint: c.mint } })); }).catch(() => {}); }
   const fileName = () => `wago-${c.number}-${st.slug}.png`;
   async function blobNow() { const t = current(); await draw(preview, t, 1); return toBlob(preview); }
   async function download() {
     busy = "dl"; paint(); try {
       const blob = await blobNow(), url = URL.createObjectURL(blob), a = h("a", { href: url, download: fileName() });
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); say("Saved. Check your downloads.");
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); say("Saved. Check your downloads."); noteExport();
     } catch (e) { say(e.message, true); }
     busy = ""; paint();
   }
   async function share() {
     busy = "share"; paint(); try {
       const blob = await blobNow(), file = new File([blob], fileName(), { type: "image/png" });
-      await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: `WAGO #${c.number} is out touching grass.`, url: `${location.origin}/wago/${c.number}` }); say("");
+      await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: `WAGO #${c.number} is out touching grass.`, url: `${location.origin}/wago/${c.number}` }); say(""); noteExport();
     } catch (e) { if (e && e.name !== "AbortError") say("Couldn\u2019t open the share sheet. Try Download instead.", true); }
     busy = ""; paint();
   }
@@ -102,7 +104,7 @@ function build(c0) {
     window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${location.origin}/wago/${c.number}`)}`, "_blank", "noopener");
     try {
       const t = current(); await draw(preview, t, 1);
-      await navigator.clipboard.write([new ClipboardItem({ "image/png": toBlob(preview) })]); say("Image copied. Paste it into your post.");
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": toBlob(preview) })]); say("Image copied. Paste it into your post."); noteExport();
     } catch { say("X is open. Use Download PNG, then attach the image to your post."); }
   }
 
