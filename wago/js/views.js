@@ -1,6 +1,7 @@
 // Presentation only: turns state into DOM. Calls back into main.js through the `act` object.
 import { h } from "./dom.js";
 import { stampArt } from "./stampart.js";
+import { studioFor } from "./studio/view.js";
 
 export function welcome(act, wallets, note) {
   return h("section", { class: "wg-panel" },
@@ -32,6 +33,7 @@ export function dashboard(state, act) {
         h("span", { class: "wg-tn" }, c.nickname && c.textReview === "ok" ? c.nickname : `#${c.number}`),
         c.mint === state.primaryMint && h("span", { class: "wg-badge" }, "Primary"))))),
     editor(sel, state, act),
+    studioFor(sel, state.stamps[sel.mint]),
     stampBook(sel, state, act));
 }
 
@@ -56,6 +58,7 @@ function stampBook(c, state, act) {
         h("p", null, h("span", { class: `wg-pill r-${cur.rarity}` }, cur.rarity), cur.closed && h("span", { class: "wg-pill" }, "No longer available"), cur.campaign && h("span", { class: "wg-pill" }, cur.campaign)),
         cur.description && h("p", null, cur.description),
         cur.earned ? h("p", { class: "wg-ok" }, `Earned ${when(cur.earnedAt)}`) : h("p", null, h("b", null, "How to unlock: "), cur.requirement || "Check back soon."),
+        cur.bound === "holder" && h("p", { class: "wg-fine" }, cur.earned ? "This stamp stays with you, not the WAGO. If you sell this WAGO, you keep the stamp." : "You earn this one in person, so it stays with you even if you sell the WAGO."),
         cur.earned && !cur.hidden && h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: state.busy || (!feat.has(cur.slug) && d.featured.length >= 3), onclick: () => act.feature(c.mint, cur.slug) }, feat.has(cur.slug) ? "Remove from Passport" : "Feature on Passport"),
         cur.earned && !cur.hidden && !feat.has(cur.slug) && d.featured.length >= 3 && h("p", { class: "wg-fine" }, "You can feature up to 3. Remove one first."))));
 }
