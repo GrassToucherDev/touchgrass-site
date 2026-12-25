@@ -2,6 +2,7 @@
 import { api, setToken } from "./api.js";
 import { detect, signIn } from "./wallet.js";
 import * as V from "./views.js";
+import { resetStudio } from "./studio/view.js";
 
 const root = document.getElementById("wago-root");
 const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null };
@@ -37,7 +38,7 @@ const act = {
     } catch (e) { S.note = e.message; if (e.status === 404) S.phase = "unavailable"; }
     render();
   },
-  signOut() { setToken(null); S.phase = "welcome"; S.characters = []; S.stamps = {}; render(); },
+  signOut() { setToken(null); resetStudio(); S.phase = "welcome"; S.characters = []; S.stamps = {}; render(); },
   select(mint) { S.selected = mint; S.msg = ""; S.inspect = null; render(); loadStamps(mint); },
   inspect(slug) { S.inspect = S.inspect === slug ? null : slug; render(); },
   async feature(mint, slug) {

@@ -157,3 +157,63 @@ test("admin moderation: approve shows the text, reject wipes it", async () => {
   assert.deepEqual([db.t.characters[1].text_review, db.t.characters[1].nickname], ["rejected", null]);
   await assert.rejects(A.runAdmin(db, "MOD", { action: "moderation.decide", mint: "M1", decision: "approve" }), /Nothing waiting/);
 });
+
+// ---- holder-bound stamps: in-person stamps stay with the wallet, not the NFT ----
+const heldBy = (mint, owner) => async () => ({ verified: true, owner });
+const inPerson = { slug: "beach-cleanup", bound_to: "holder" };
+const twoWagos = () => fakeDb({
+  stamp_definitions: [def(inPerson), def({ slug: "first-steps", issuance: "automatic", verification_source: "onchain" })],
+  characters: [{ mint: "MINT1", number: 1, owner_wallet: "ALICE", featured_stamps: [] }, { mint: "MINT2", number: 2, owner_wallet: "ALICE", featured_stamps: [] }],
+});
+const earnedSlugs = async (db, mint) => (await S.holderStamps(db, mint)).filter((s) => s.earned).map((s) => s.slug);
+
+test("holder-bound: needs a live ownership check, fails closed, and records the holder's wallet", async () => {
+  const db = twoWagos(), a = { actor: "ADM", mint: "MINT1", slug: "beach-cleanup", sourceRef: "Cleanup sign-in sheet" };
+  await assert.rejects(S.awardStamp(db, a), /who holds/);                                              // no checker at all
+  await assert.rejects(S.awardStamp(db, { ...a, verifyOwner: async () => { throw new Error("rpc down"); } }), /who holds/);
+  await assert.rejects(S.awardStamp(db, { ...a, verifyOwner: async () => ({ verified: false, owner: null }) }), /verified/);
+  assert.equal(db.t.stamp_awards.length, 0);
+  await S.awardStamp(db, { ...a, verifyOwner: heldBy("MINT1", "ALICE") });
+  assert.equal(db.t.stamp_awards[0].holder_wallet, "ALICE");
+});
+
+test("holder-bound: shows on every WAGO the holder has, once per holder, and is not duplicated", async () => {
+  const db = twoWagos(), a = { actor: "ADM", mint: "MINT1", slug: "beach-cleanup", sourceRef: "sheet", verifyOwner: heldBy("MINT1", "ALICE") };
+  await S.awardStamp(db, a);
+  assert.deepEqual(await earnedSlugs(db, "MINT1"), ["beach-cleanup"]);
+  assert.deepEqual(await earnedSlugs(db, "MINT2"), ["beach-cleanup"]);                                  // same wallet, other WAGO
+  await assert.rejects(S.awardStamp(db, { ...a, mint: "MINT2", verifyOwner: heldBy("MINT2", "ALICE") }), /already has/);
+});
+
+test("holder-bound: a sale does not hand the stamp to the buyer, while NFT-bound stamps still go with the WAGO", async () => {
+  const db = twoWagos();
+  await S.awardStamp(db, { actor: "ADM", mint: "MINT1", slug: "beach-cleanup", sourceRef: "sheet", verifyOwner: heldBy("MINT1", "ALICE") });
+  await S.autoAward(db, ["MINT1"], "first-steps", "signed_in");
+  assert.deepEqual((await earnedSlugs(db, "MINT1")).sort(), ["beach-cleanup", "first-steps"]);
+  await P.syncHoldings(db, "BOB", [{ mint: "MINT1", number: 1, name: "WAGO #1", image: "x" }]);        // MINT1 is sold to Bob
+  assert.deepEqual(await earnedSlugs(db, "MINT1"), ["first-steps"]);                                     // Bob gets the NFT's history only
+  assert.deepEqual(await earnedSlugs(db, "MINT2"), ["beach-cleanup"]);                                  // Alice keeps hers on the WAGO she still holds
+  assert.equal((await S.publicStamps(db, "MINT1")).some((s) => s.slug === "beach-cleanup"), false);
+  assert.equal((await S.holderStamps(db, "MINT2")).find((s) => s.slug === "beach-cleanup").bound, "holder");
+});
+
+test("holder-bound: can't be switched after someone has earned it; never breaks before migration 004", async () => {
+  const db = twoWagos();
+  await S.awardStamp(db, { actor: "ADM", mint: "MINT1", slug: "beach-cleanup", sourceRef: "sheet", verifyOwner: heldBy("MINT1", "ALICE") });
+  await assert.rejects(S.saveDefinition(db, "ADM", { ...base, slug: "beach-cleanup", bound_to: "nft" }), /already earned/);
+  await S.saveDefinition(db, "ADM", { ...base, slug: "beach-cleanup", bound_to: "holder", title: "Beach Day" });   // unchanged setting is fine
+  // old database (no bound_to column yet): plain stamps are saved without sending the new field
+  const old = fakeDb(); await S.saveDefinition(old, "ADM", { ...base, slug: "plain-one" });
+  assert.equal("bound_to" in old.t.stamp_definitions[0], false);
+  await S.saveDefinition(old, "ADM", { ...base, slug: "in-person", bound_to: "holder" });
+  assert.equal(old.t.stamp_definitions[1].bound_to, "holder");
+});
+
+test("holder-bound: admin can award it through the dashboard route, and search shows holder stamps from the wallet's other WAGOs", async () => {
+  const db = twoWagos(); db.t.admins.push({ wallet: "ADM", role: "admin" });
+  await A.runAdmin(db, "ADM", { action: "stamp.award", mint: "MINT1", slug: "beach-cleanup", sourceRef: "sheet" }, { verifyOwner: heldBy("MINT1", "ALICE") });
+  const r = await A.runAdmin(db, "ADM", { action: "search", number: 2 });
+  assert.equal(r.awards.length, 1); assert.equal(r.awards[0].holderBound, true); assert.equal(r.awards[0].mint, "MINT1");
+  await A.runAdmin(db, "ADM", { action: "stamp.revoke", mint: r.awards[0].mint, slug: "beach-cleanup", awardKey: "once", reason: "added by mistake" });
+  assert.deepEqual(await earnedSlugs(db, "MINT2"), []);
+});

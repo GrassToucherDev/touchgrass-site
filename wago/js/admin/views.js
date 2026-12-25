@@ -16,7 +16,7 @@ export function signin(act, wallets, note) {
 }
 
 export function shell(S, act, body) {
-  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
+  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["studio", "Studio"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
   return h("div", null,
     h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "WAGO admin"), h("button", { class: "wg-link", onclick: act.signOut }, `Sign out (${S.role})`)),
     h("div", { class: "wg-tabs", role: "group", "aria-label": "Sections" }, tabs.map(([k, l]) => h("button", { class: "wg-tab", "aria-pressed": String(S.tab === k), onclick: () => act.tab(k) }, l))),
@@ -47,8 +47,8 @@ function character(S, act) {
         h("p", null, h("span", { class: `wg-chip s-${c.textReview === "ok" ? "active" : c.textReview === "pending" ? "draft" : "retired"}` }, `text ${c.textReview}`)))),
     h("h3", { class: "wg-h3" }, "Stamps earned"),
     awards.length ? h("div", { class: "wg-scroll" }, h("table", { class: "wg-table" }, h("thead", null, h("tr", null, ["Stamp", "When", "By", "Verified by", ""].map((t) => h("th", null, t)))),
-      h("tbody", null, awards.map((a) => h("tr", null, h("td", null, a.title || a.slug, a.key !== "once" && ` (${a.key})`), h("td", null, when(a.at)), h("td", null, a.by.length > 14 ? a.by.slice(0, 6) + "\u2026" + a.by.slice(-4) : a.by), h("td", null, a.ref),
-        h("td", null, h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => act.revoke(c.mint, a.slug, a.key, reason.value) }, "Revoke"))))))) : h("p", { class: "wg-fine" }, "None yet."),
+      h("tbody", null, awards.map((a) => h("tr", null, h("td", null, a.title || a.slug, a.key !== "once" && ` (${a.key})`, a.holderBound && " (stays with the holder)"), h("td", null, when(a.at)), h("td", null, a.by.length > 14 ? a.by.slice(0, 6) + "\u2026" + a.by.slice(-4) : a.by), h("td", null, a.ref),
+        h("td", null, h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => act.revoke(a.mint || c.mint, a.slug, a.key, reason.value) }, "Revoke"))))))) : h("p", { class: "wg-fine" }, "None yet."),
     awards.length > 0 && h("div", { style: "margin-top:10px" }, reason),
     h("h3", { class: "wg-h3" }, "Award a stamp"),
     h("div", { class: "wg-form" }, h("div", null, pick), h("div", null, key), h("div", { class: "wide" }, ref)),
@@ -60,7 +60,7 @@ export function stamps(S, act) {
   return h("section", { class: "wg-panel" }, h("div", { class: "wg-row", style: "justify-content:space-between" }, h("h2", { class: "wg-h2" }, "Stamps"), h("button", { class: "wg-btn wg-btn-sm", onclick: () => act.editStamp({}) }, "New stamp")),
     S.form && stampForm(S, act),
     h("div", { class: "wg-scroll" }, h("table", { class: "wg-table" }, h("thead", null, h("tr", null, ["Stamp", "Category", "Issued", "Verified by", "Status", ""].map((t) => h("th", null, t)))),
-      h("tbody", null, (S.stampList || []).map((s) => h("tr", null, h("td", null, s.title, s.hidden && " (hidden)"), h("td", null, (CATS.find((c) => c[0] === s.category) || [])[1]), h("td", null, s.issuance), h("td", null, s.verification_source),
+      h("tbody", null, (S.stampList || []).map((s) => h("tr", null, h("td", null, h("span", { style: "display:inline-flex;align-items:center;gap:10px" }, h("img", { src: `/wago/stamps/${s.art_key || s.slug}.webp`, alt: "", width: "36", height: "36", onerror: (e) => e.target.remove() }), s.title, s.hidden && " (hidden)", s.bound_to === "holder" && " (holder)")), h("td", null, (CATS.find((c) => c[0] === s.category) || [])[1]), h("td", null, s.issuance), h("td", null, s.verification_source),
         h("td", null, h("span", { class: `wg-chip s-${s.status}` }, s.status)), h("td", null, h("button", { class: "wg-link", onclick: () => act.editStamp(s) }, "Edit"))))))));
 }
 
@@ -73,14 +73,15 @@ function stampForm(S, act) {
   const source = sel("sf-source", "Verified by", SOURCES[f.issuance || "manual"], f.verification_source);
   issuance[1].addEventListener("change", () => { const sb = g("sf-source"); sb.replaceChildren(...SOURCES[g("sf-issuance").value].map(([v, t]) => h("option", { value: v }, t))); });
   const read = () => ({ slug: g("sf-slug").value, title: g("sf-title").value, category: g("sf-cat").value, rarity: g("sf-rar").value, description: g("sf-desc").value, requirement: g("sf-req").value,
-    issuance: g("sf-issuance").value, verification_source: g("sf-source").value, status: g("sf-status").value, hidden: g("sf-hidden").checked, repeatable: g("sf-rep").checked,
+    issuance: g("sf-issuance").value, verification_source: g("sf-source").value, status: g("sf-status").value, bound_to: g("sf-bound").value, hidden: g("sf-hidden").checked, repeatable: g("sf-rep").checked,
     campaign: g("sf-camp").value, art_key: g("sf-art").value, sort_order: g("sf-sort").value, seasonal_start: g("sf-ss").value, seasonal_end: g("sf-se").value, expires_at: g("sf-exp").value });
   return h("div", { style: "margin:12px 0 22px;padding:16px;border-radius:18px;background:rgba(18,64,42,.07)" }, h("h3", { class: "wg-h2" }, isNew ? "New stamp" : `Edit: ${f.title}`),
     h("div", { class: "wg-form" },
       h("div", null, inp("sf-slug", "Slug (can't change later)", f.slug, isNew ? { maxlength: "40" } : { readonly: true })), h("div", null, inp("sf-title", "Title", f.title, { maxlength: "60" })),
       h("div", null, sel("sf-cat", "Category", CATS, f.category || "origins")), h("div", null, sel("sf-rar", "Rarity", RARITY.map((r) => [r, r]), f.rarity || "common")),
       h("div", { class: "wide" }, inp("sf-desc", "Description", f.description, { maxlength: "300" })), h("div", { class: "wide" }, inp("sf-req", "How to unlock (holders see this)", f.requirement, { maxlength: "200" })),
-      h("div", null, issuance), h("div", null, source), h("div", null, sel("sf-status", "Status", STATUS.map((r) => [r, r]), f.status || "draft")),
+      h("div", null, issuance), h("div", null, source), h("div", null, sel("sf-bound", "Stays with", [["nft", "The WAGO (goes to a buyer)"], ["holder", "The holder (stays with their wallet)"]], f.bound_to || "nft")),
+      h("div", null, sel("sf-status", "Status", STATUS.map((r) => [r, r]), f.status || "draft")),
       h("div", null, inp("sf-camp", "Campaign or event (optional)", f.campaign, { maxlength: "60" })), h("div", null, inp("sf-art", "Artwork key (optional)", f.art_key, { placeholder: "e.g. origins/first-steps" })),
       h("div", null, inp("sf-sort", "Sort order", f.sort_order == null ? 0 : f.sort_order, { type: "number" })),
       h("div", null, inp("sf-ss", "Available from (optional)", date(f.seasonal_start), { type: "date" })), h("div", null, inp("sf-se", "Available until (optional)", date(f.seasonal_end), { type: "date" })), h("div", null, inp("sf-exp", "Stop issuing after (optional)", date(f.expires_at), { type: "date" }))),

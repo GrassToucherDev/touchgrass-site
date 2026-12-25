@@ -1,0 +1,136 @@
+// The Studio panel inside the holder dashboard. One persistent element per WAGO: the dashboard re-renders often,
+// so this keeps its own state and canvases instead of rebuilding them.
+import { h } from "../dom.js";
+import { getBlob } from "../api.js";
+import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
+import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "./templates.js";
+import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates } from "./assets.js";
+
+bindAuth(getBlob);
+let customP = null;
+const allTemplates = async () => { customP = customP || customTemplates(); return [...BUILTIN, ...(await customP)]; };
+const artCache = new Map();
+const art = (url) => url ? (artCache.get(url) || artCache.set(url, loadImage(url).catch(() => null)).get(url)) : Promise.resolve(null);
+const cache = new Map();
+
+export function studioFor(c, stampData) {
+  let s = cache.get(c.mint);
+  if (!s) { s = build(c); cache.set(c.mint, s); }
+  s.update(c, stampData);
+  return s.node;
+}
+export const resetStudio = () => cache.clear();
+
+function build(c0) {
+  let c = c0, stampSlugs = [], tpls = [], assets = null, status = "loading", err = "", busy = "";
+  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true };
+  let ticket = 0, stampImgs = new Map();
+
+  const node = h("section", { class: "wg-panel wg-studio", "aria-label": "WAGO Studio" });
+  const preview = h("canvas", { class: "wg-prev", role: "img" });
+  const msg = h("p", { class: "wg-ok", role: "status" });
+  const hint = h("p", { class: "wg-fine" });
+  const gridBox = h("div"), filters = h("div");
+  const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] })); } catch { return false; } })();
+
+  const nick = () => (c.nickname && c.textReview === "ok" ? c.nickname : "");
+  const current = () => tpls.find((t) => t.slug === st.slug);
+  const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || t.category === st.cat));
+  const say = (m, bad) => { msg.textContent = m || ""; msg.className = bad ? "wg-err" : "wg-ok"; };
+  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber });
+
+  async function draw(canvas, t, scale) {
+    const a = { ...assets, bgArt: await art(t.bgArt), overlayArt: await art(t.overlayArt) };
+    if (t.spec.stamps) a.stamps = stampSlugs.map((s) => stampImgs.get(s)).filter(Boolean);
+    render(canvas, t, a, opts(), scale);
+  }
+  async function refresh() {
+    const my = ++ticket, t = current(); if (!t || !assets) return;
+    await draw(preview, t, 1); if (my !== ticket) return;
+    preview.setAttribute("aria-label", `${t.name} preview, ${SIZE_LABEL[t.size]}`);
+    preview.dataset.size = t.size;
+    hint.textContent = t.spec.stamps && !stampSlugs.length ? "This template shows your featured stamps. Earn a stamp or feature one on your Passport to see it here." : "";
+    for (const cv of gridBox.querySelectorAll("canvas[data-slug]")) { const tt = tpls.find((x) => x.slug === cv.dataset.slug); if (tt) await draw(cv, tt, 0.2); if (my !== ticket) return; }
+  }
+  function paint() {
+    node.replaceChildren(h("h2", { class: "wg-h2" }, "WAGO Studio"), h("p", { class: "wg-fine" }, "Make shareable images of your WAGO. Everything is built in your browser, and every image carries a small Touch Grass mark."));
+    if (status === "loading") return void node.append(h("p", { class: "wg-fine", "aria-busy": "true" }, "Loading your WAGO\u2026"));
+    if (status === "error") return void node.append(h("p", { class: "wg-err" }, err), h("button", { class: "wg-btn wg-btn-sm", onclick: start }, "Try again"));
+    const sizes = [...new Set(tpls.map((t) => t.size))], cats = CATEGORIES.filter(([k]) => tpls.some((t) => t.size === st.size && t.category === k));
+    filters.replaceChildren(
+      h("div", { class: "wg-seg", role: "group", "aria-label": "Size" }, Object.keys(SIZES).filter((k) => sizes.includes(k)).map((k) => h("button", { class: "wg-segb", "aria-pressed": String(st.size === k), onclick: () => pick({ size: k, cat: "all" }) }, SIZE_LABEL[k]))),
+      h("div", { class: "wg-seg", role: "group", "aria-label": "Category" }, [h("button", { class: "wg-segb", "aria-pressed": String(st.cat === "all"), onclick: () => pick({ cat: "all" }) }, "All"), ...cats.map(([k, l]) => h("button", { class: "wg-segb", "aria-pressed": String(st.cat === k), onclick: () => pick({ cat: k }) }, l))]));
+    const list = visible();
+    gridBox.replaceChildren(h("ul", { class: `wg-tpls s-${st.size}`, "aria-label": "Templates" }, list.map((t) => h("li", null,
+      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[t.category] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); refresh(); } },
+        h("canvas", { "data-slug": t.slug, "aria-hidden": "true" }), h("span", null, t.name))))));
+    node.append(h("div", { class: "wg-studio-grid" },
+      h("div", { class: "wg-studio-prev" }, preview, hint),
+      h("div", { class: "wg-studio-side" },
+        h("div", { class: "wg-opts" },
+          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),
+          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; refresh(); } }), "Show my WAGO number")),
+        h("div", { class: "wg-row wg-acts" },
+          canShareFiles && h("button", { class: "wg-btn", disabled: !!busy, onclick: share }, busy === "share" ? "Preparing\u2026" : "Share or save"),
+          h("button", { class: canShareFiles ? "wg-btn wg-ghost" : "wg-btn", disabled: !!busy, onclick: download }, "Download PNG"),
+          h("button", { class: "wg-btn wg-ghost", disabled: !!busy, onclick: shareX }, "Share to X")),
+        msg, filters, gridBox)));
+    refresh();
+  }
+  const mark = () => gridBox.querySelectorAll(".wg-tpl").forEach((b) => b.setAttribute("aria-pressed", String(b.querySelector("canvas").dataset.slug === st.slug)));
+  function pick(p) { Object.assign(st, p); const v = visible(); if (!v.some((t) => t.slug === st.slug)) st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; paint(); }
+
+  const fileName = () => `wago-${c.number}-${st.slug}.png`;
+  async function blobNow() { const t = current(); await draw(preview, t, 1); return toBlob(preview); }
+  async function download() {
+    busy = "dl"; paint(); try {
+      const blob = await blobNow(), url = URL.createObjectURL(blob), a = h("a", { href: url, download: fileName() });
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); say("Saved. Check your downloads.");
+    } catch (e) { say(e.message, true); }
+    busy = ""; paint();
+  }
+  async function share() {
+    busy = "share"; paint(); try {
+      const blob = await blobNow(), file = new File([blob], fileName(), { type: "image/png" });
+      await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: `WAGO #${c.number} is out touching grass.`, url: `${location.origin}/wago/${c.number}` }); say("");
+    } catch (e) { if (e && e.name !== "AbortError") say("Couldn\u2019t open the share sheet. Try Download instead.", true); }
+    busy = ""; paint();
+  }
+  async function shareX() {
+    // Open the composer first (must happen inside the tap), then put the image on the clipboard so it can be pasted in.
+    const text = `WAGO #${c.number} is out touching grass.`;
+    window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${location.origin}/wago/${c.number}`)}`, "_blank", "noopener");
+    try {
+      const t = current(); await draw(preview, t, 1);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": toBlob(preview) })]); say("Image copied. Paste it into your post.");
+    } catch { say("X is open. Use Download PNG, then attach the image to your post."); }
+  }
+
+  async function start() {
+    status = "loading"; paint();
+    try {
+      await loadFonts();
+      const [all, portrait, tile] = await Promise.all([allTemplates(), loadPortrait(c.mint), loadTile()]);
+      tpls = all; assets = { portrait, tile };
+      if (!st.slug || !tpls.some((t) => t.slug === st.slug)) st.slug = (tpls.find((t) => t.size === st.size) || tpls[0]).slug;
+      status = "ready"; await syncStamps(); paint();
+    } catch (e) { status = "error"; err = e.status === 403 ? "That WAGO isn\u2019t in your wallet right now." : "Couldn\u2019t load your WAGO image right now. Try again in a moment."; paint(); }
+  }
+  async function syncStamps(data) {
+    const d = data || stampsData; if (!d || d.error) return;
+    const earned = d.stamps.filter((s) => s.earned && !s.hidden).map((s) => s.slug), feat = (d.featured || []).filter((x) => earned.includes(x));
+    stampSlugs = [...feat, ...earned.filter((x) => !feat.includes(x))].slice(0, 3);
+    for (const s of stampSlugs) if (!stampImgs.has(s)) stampImgs.set(s, await loadStampImage(s));
+  }
+  let stampsData = null, started = false;
+  return {
+    node,
+    update(ch, data) {
+      const nickChanged = nick() !== (ch.nickname && ch.textReview === "ok" ? ch.nickname : ""), had = JSON.stringify(stampSlugs);
+      c = ch; stampsData = data;
+      if (!started) { started = true; start(); return; }
+      if (status !== "ready") return;
+      syncStamps().then(() => { if (nickChanged || had !== JSON.stringify(stampSlugs)) paint(); });
+    },
+  };
+}
