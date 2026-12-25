@@ -23,4 +23,6 @@ export const api = {
   setPrimary: (mint) => call("primary", "POST", { mint }),
   stamps: (mint) => call(`stamps?mint=${encodeURIComponent(mint)}`, "GET"),
   setFeatured: (mint, slugs) => call("featured", "POST", { mint, slugs }),
+  redeem: (mint, code) => call("redeem", "POST", { mint, code }),
+  studioExport: (mint) => call("studio-export", "POST", { mint }),
 };

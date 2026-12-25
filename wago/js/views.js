@@ -49,6 +49,7 @@ function stampBook(c, state, act) {
   const groups = Object.keys(CAT).map((k) => [k, d.stamps.filter((s) => s.category === k)]).filter(([, l]) => l.length);
   return h("section", { class: "wg-panel", "aria-label": "Stamp book" },
     h("div", { class: "wg-book-h" }, h("h2", { class: "wg-h2" }, `${c.nickname && c.textReview === "ok" ? c.nickname : "WAGO #" + c.number}\u2019s stamps`), h("span", { class: "wg-fine" }, `${earned} of ${d.stamps.length} earned`)),
+    eventCode(c, state, act),
     groups.map(([k, list]) => h("div", null, h("h3", { class: "wg-cat" }, CAT[k]),
       h("ul", { class: "wg-stamps" }, list.map((s) => h("li", null,
         h("button", { class: `wg-stamp ${s.earned ? "" : "is-locked"} ${d.fresh.has(s.slug) ? "is-new" : ""}`, "aria-pressed": String(state.inspect === s.slug), "aria-label": `${s.title}, ${s.earned ? "earned" : "locked"}`, onclick: () => act.inspect(s.slug) },
@@ -61,6 +62,14 @@ function stampBook(c, state, act) {
         cur.bound === "holder" && h("p", { class: "wg-fine" }, cur.earned ? "This stamp stays with you, not the WAGO. If you sell this WAGO, you keep the stamp." : "You earn this one in person, so it stays with you even if you sell the WAGO."),
         cur.earned && !cur.hidden && h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: state.busy || (!feat.has(cur.slug) && d.featured.length >= 3), onclick: () => act.feature(c.mint, cur.slug) }, feat.has(cur.slug) ? "Remove from Passport" : "Feature on Passport"),
         cur.earned && !cur.hidden && !feat.has(cur.slug) && d.featured.length >= 3 && h("p", { class: "wg-fine" }, "You can feature up to 3. Remove one first."))));
+}
+
+// Holders at a real event get a code to enter here. The server checks it and that they hold this WAGO.
+function eventCode(c, state, act) {
+  const input = h("input", { class: "wg-in", id: "wg-code", placeholder: "Event code", autocomplete: "off", autocapitalize: "characters", spellcheck: "false", maxlength: "30", onkeydown: (e) => { if (e.key === "Enter") act.redeem(c.mint, input.value); } });
+  return h("div", { class: "wg-code" }, h("label", { for: "wg-code", class: "wg-lbl" }, "Were you at an event? Enter its code"),
+    h("div", { class: "wg-row" }, h("div", { style: "flex:1 1 180px" }, input), h("button", { class: "wg-btn wg-btn-sm", disabled: state.busy, onclick: () => act.redeem(c.mint, input.value) }, "Redeem")),
+    state.codeMsg && h("p", { class: state.codeBad ? "wg-err" : "wg-ok", role: "status" }, state.codeMsg));
 }
 
 function editor(c, state, act) {

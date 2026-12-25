@@ -3,21 +3,23 @@ import { api, setToken } from "../api.js";
 import { detect, signIn } from "../wallet.js";
 import * as V from "./views.js";
 import { templatesTab } from "./studio.js";
+import { eventsTab } from "./events.js";
 
 const root = document.getElementById("admin-root");
-const S = { phase: "signin", note: "", role: null, tab: "find", msg: "", msgBad: false, busy: false, number: "", found: undefined, awardable: [], stampList: [], form: null, tpls: [], tform: null, mod: [], audit: [] };
+const S = { phase: "signin", note: "", role: null, tab: "find", msg: "", msgBad: false, busy: false, number: "", found: undefined, awardable: [], stampList: [], form: null, tpls: [], tform: null, events: [], eform: null, eventStamps: [], bulkStamps: [], bulkResult: null, mod: [], audit: [] };
 
 function render() {
   if (S.phase === "signin") return root.replaceChildren(V.signin(act, detect(), S.note));
-  const body = S.tab === "find" ? V.find(S, act) : S.tab === "stamps" ? V.stamps(S, act) : S.tab === "studio" ? templatesTab(S, act) : S.tab === "moderation" ? V.moderation(S, act) : V.activity(S);
+  const body = S.tab === "find" ? V.find(S, act) : S.tab === "stamps" ? V.stamps(S, act) : S.tab === "studio" ? templatesTab(S, act) : S.tab === "events" ? eventsTab(S, act) : S.tab === "moderation" ? V.moderation(S, act) : V.activity(S);
   root.replaceChildren(V.shell(S, act, body));
 }
 const say = (msg, bad = false) => { S.msg = msg; S.msgBad = bad; };
 async function guard(fn) { S.busy = true; render(); try { await fn(); } catch (e) { say(e.message, true); if (e.status === 401 || e.status === 403) { if (e.status === 401) act.signOut(); } } S.busy = false; render(); }
 
 async function load(tab) {
-  if (tab === "stamps") { S.stampList = (await api.admin("stamps.list")).stamps; }
+  if (tab === "stamps") { S.stampList = (await api.admin("stamps.list")).stamps; S.bulkStamps = S.stampList.filter((x) => x.status === "active" && x.issuance === "manual" && x.bound_to !== "holder"); S.bulkResult = null; }
   if (tab === "find") { S.awardable = (await api.admin("stamps.list")).stamps.filter((s) => s.status === "active" && s.issuance === "manual"); }
+  if (tab === "events") { const [e, st] = await Promise.all([api.admin("events.list"), api.admin("stamps.list")]); S.events = e.codes; S.eventStamps = st.stamps.filter((x) => x.status === "active" && x.issuance === "manual" && x.verification_source === "event_code"); }
   if (tab === "studio") { S.tpls = (await api.admin("templates.list")).templates; }
   if (tab === "moderation") { S.mod = (await api.admin("moderation.list")).items; }
   if (tab === "activity") { S.audit = (await api.admin("audit.recent")).entries; }
@@ -34,13 +36,16 @@ const act = {
     render();
   },
   signOut() { setToken(null); S.phase = "signin"; S.role = null; render(); },
-  tab(t) { S.tab = t; S.msg = ""; S.form = null; S.tform = null; guard(() => load(t)); },
+  tab(t) { S.tab = t; S.msg = ""; S.form = null; S.tform = null; S.eform = null; guard(() => load(t)); },
   search(n) { S.number = n; S.msg = ""; guard(async () => { const r = await api.admin("search", { number: Number(n) }); S.found = r.character ? r : null; }); },
   award(mint, slug, awardKey, sourceRef) { guard(async () => { await api.admin("stamp.award", { mint, slug, awardKey, sourceRef }); const r = await api.admin("search", { number: Number(S.number) }); S.found = r; say("Stamp awarded."); }); },
   revoke(mint, slug, awardKey, reason) { guard(async () => { await api.admin("stamp.revoke", { mint, slug, awardKey, reason }); S.found = await api.admin("search", { number: Number(S.number) }); say("Stamp revoked."); }); },
   editStamp(s) { S.form = s; render(); },
   saveStamp(stamp) { guard(async () => { const r = await api.admin("stamps.save", { stamp }); S.form = null; await load("stamps"); say(r.created ? "Stamp created." : "Stamp updated."); }); },
   rerender() { render(); },
+  editEvent(e) { S.eform = e; S.msg = ""; render(); },
+  saveEvent(ev) { guard(async () => { const r = await api.admin("events.save", { event: ev }); S.eform = null; await load("events"); say(r.created ? `Code created: ${r.code}` : "Code updated."); }); },
+  bulk(slug, numbers, sourceRef) { guard(async () => { S.bulkResult = await api.admin("stamps.bulk", { slug, numbers, sourceRef }); say("Batch done."); }); },
   editTemplate(t) { S.tform = t; S.msg = ""; render(); },
   saveTemplate(f) {
     guard(async () => {

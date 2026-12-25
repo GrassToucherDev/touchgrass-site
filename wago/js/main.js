@@ -5,7 +5,7 @@ import * as V from "./views.js";
 import { resetStudio } from "./studio/view.js";
 
 const root = document.getElementById("wago-root");
-const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null };
+const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null, codeMsg: "", codeBad: false };
 
 function render() {
   root.replaceChildren(
@@ -48,6 +48,13 @@ const act = {
     try { const r = await api.setFeatured(mint, next); d.featured = r.featured; } catch (e) { S.msg = e.message; S.msgBad = true; }
     S.busy = false; render();
   },
+  async redeem(mint, code) {
+    if (!String(code || "").trim()) { S.codeMsg = "Enter the code from the event."; S.codeBad = true; return render(); }
+    S.busy = true; S.codeMsg = ""; render();
+    try { const r = await api.redeem(mint, code); S.codeMsg = `${r.stamp} earned from ${r.event}.`; S.codeBad = false; delete S.stamps[mint]; await loadStamps(mint); }
+    catch (e) { S.codeMsg = e.message; S.codeBad = true; }
+    S.busy = false; render();
+  },
   async save(mint, nickname, bio) {
     S.busy = true; S.msg = ""; render();
     try { const r = await api.saveProfile({ mint, nickname, bio }); apply(await api.me()); S.msg = r.review === "pending" ? "Saved. It\u2019ll show once it\u2019s reviewed." : "Saved."; S.msgBad = false; }
@@ -61,5 +68,7 @@ const act = {
   },
 };
 
+// Studio tells us when a first image earned a stamp, so the stamp book refreshes and the new stamp animates in.
+window.addEventListener("wago:stamp-earned", (e) => { const m = e.detail && e.detail.mint; if (m) { delete S.stamps[m]; loadStamps(m); } });
 render();
 setTimeout(render, 700); // wallet extensions inject a moment after load

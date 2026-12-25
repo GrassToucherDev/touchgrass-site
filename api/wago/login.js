@@ -12,7 +12,9 @@ module.exports = route({ method: "POST", limit: { key: "login", max: 15, windowM
   try { held = await originsHeldBy(wallet); }
   catch (e) { throw Object.assign(new Error("Couldn't read your wallet right now. Try again in a minute."), { status: 503 }); }
   const rows = await syncHoldings(db, wallet, held);
-  await autoAward(db, rows.map((r) => r.mint), "first-steps", "signed_in");
+  const mints = rows.map((r) => r.mint);
+  await autoAward(db, mints, "first-steps", "signed_in");
+  await autoAward(db, mints, "founding-explorer", "launch_window"); // only issues while active and inside the window set in the admin
   const account = await accountFor(db, wallet);
   return { ...signToken(cfg.sessionSecret, wallet), ...toDashboard(rows, account) };
 });
