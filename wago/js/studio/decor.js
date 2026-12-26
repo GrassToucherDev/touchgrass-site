@@ -81,6 +81,11 @@ export function drawDecor(g, kind, c) {
   } else if (kind === "snow") {
     g.fillStyle = "#ffffff";
     for (let i = 0; i < 46; i++) { g.beginPath(); g.arc(r() * W, r() * H, m * (0.004 + r() * 0.008), 0, 7); g.fill(); }
+  } else if (kind === "bokeh") {
+    for (let i = 0; i < (wide ? 12 : 16); i++) {
+      const x = r() * W, y = r() * H, rad = m * (0.03 + r() * 0.07), gr = g.createRadialGradient(x, y, 0, x, y, rad);
+      gr.addColorStop(0, "rgba(255,255,255,.5)"); gr.addColorStop(0.65, "rgba(255,255,255,.2)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+    }
   } else if (kind === "leaves") {
     const cols = ["#ec7b1f", "#c2571a", "#ffb627", "#9a5b25"];
     for (let i = 0; i < 14; i++) leaf(g, W * (0.04 + r() * 0.92), H * (0.04 + r() * 0.92), m * (0.025 + r() * 0.02), r() * 6.28, cols[i % 4], lw);

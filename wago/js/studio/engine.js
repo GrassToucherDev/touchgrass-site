@@ -1,6 +1,7 @@
 // WAGO Studio engine: turns a template plus a WAGO image into a PNG on a canvas. Runs entirely in the browser.
 // No AI services, no network except loading images from this site. Every export carries the Touch Grass mark.
 import { drawDecor, INK } from "./decor.js";
+import { LAYOUTS, LAYOUT_SIZES, extrude } from "./layouts.js";
 
 export const SIZES = { square: [1080, 1080], banner: [1500, 500], story: [1080, 1920] };
 export const SIZE_LABEL = { square: "Square post", banner: "Profile banner", story: "Phone wallpaper" };
@@ -43,6 +44,20 @@ function drawBg(g, W, H, t, a, lay) {
   else if (bg.pattern === "tiles" && a.tile) { g.globalAlpha = 0.1; const tw = W * 0.5, th = (tw * a.tile.height) / a.tile.width; for (let y = 0; y < H; y += th) for (let x = 0; x < W; x += tw) g.drawImage(a.tile, x, y, tw, th); }
   g.restore();
   if (a.bgArt) cover(g, a.bgArt, 0, 0, W, H);
+  polish(g, W, H, !!a.bgArt);
+}
+// Depth for every template: a soft vignette, a fine print grain and a thin inset keyline.
+let grainTile = null;
+function grain() {
+  if (grainTile) return grainTile;
+  const c = document.createElement("canvas"); c.width = c.height = 96; const x = c.getContext("2d"), d = x.createImageData(96, 96); let s = 12345;
+  for (let i = 0; i < d.data.length; i += 4) { s = (s * 1664525 + 1013904223) >>> 0; const v = (s >>> 24) & 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  x.putImageData(d, 0, 0); return (grainTile = c);
+}
+function polish(g, W, H, scene) {
+  if (!scene) { const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.62); vg.addColorStop(0, "rgba(10,30,18,0)"); vg.addColorStop(1, "rgba(10,30,18,.26)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  try { g.save(); g.globalAlpha = 0.045; g.fillStyle = g.createPattern(grain(), "repeat"); g.fillRect(0, 0, W, H); g.restore(); } catch {} }
+  const ins = Math.min(W, H) * 0.022; g.save(); g.globalAlpha = 0.45; g.strokeStyle = CREAM; g.lineWidth = Math.max(2, Math.min(W, H) * 0.0035); rrect(g, ins, ins, W - 2 * ins, H - 2 * ins, ins * 1.4); g.stroke(); g.restore();
 }
 function cover(g, img, x, y, w, h) { const s = Math.max(w / img.width, h / img.height), iw = w / s, ih = h / s; g.drawImage(img, (img.width - iw) / 2, (img.height - ih) / 2, iw, ih, x, y, w, h); }
 
@@ -59,7 +74,8 @@ function drawTitle(g, W, H, t, lay) {
     return;
   }
   const s = fit(g, t.title, (z) => `${z}px ${DISPLAY}`, size, maxW);
-  g.lineWidth = s * 0.17; g.strokeStyle = INK; g.strokeText(t.title, L.x * W, L.y * H); g.fillStyle = t.titleColor; g.fillText(t.title, L.x * W, L.y * H);
+  const lum = (h) => { const n = parseInt(String(h).slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+  g.font = `${s}px ${DISPLAY}`; extrude(g, t.title, L.x * W, L.y * H, s, t.titleColor, lum(t.titleColor) > 0.5 ? "#a9530d" : "#ffffff", Math.max(3, s * 0.07));
 }
 function drawSub(g, W, H, t, lay) {
   if (!t.subtitle) return;
@@ -92,6 +108,17 @@ export function drawMark(g, W, H, lay) {
 
 // t: a "simple spec" (see lib/wago/studio.js). a: loaded images { portrait, tile, bgArt, overlayArt, stamps:[Image] }.
 // o: { nickname, number, showName, showNumber }. scale shrinks the canvas for thumbnails.
+// Overlay art: the corner pieces (glow, vines, sparkles, confetti) are drawn quadrant by quadrant so they hug the corners of any
+// size; the grass strip runs along the bottom edge (tiled on wide banners).
+const FX_ORDER = ["glow", "confetti", "leaf", "sparkle", "grass"];
+function drawFx(g, W, H, names, imgs) {
+  for (const n of FX_ORDER) {
+    const im = imgs && imgs[n]; if (!im || !names.includes(n)) continue; const S = im.width;
+    if (n === "grass") { const sy = Math.round((S * 928) / 1080), sh = S - sy, k = (W / H > 2 ? H * 1.3 : W) / S, tw = S * k, dh = sh * k; for (let x = 0; x < W - 1; x += tw) g.drawImage(im, 0, sy, S, sh, x, H - dh, tw, dh); }
+    else { const q = S / 2, Q = Math.min(W, H) / 2; for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.drawImage(im, i * q, j * q, q, q, i ? W - Q : 0, j ? H - Q : 0, Q, Q); }
+  }
+}
+
 export function render(canvas, tpl, a, o, scale = 1) {
   const [bw, bh] = SIZES[tpl.size], W = Math.round(bw * scale), H = Math.round(bh * scale);
   canvas.width = W; canvas.height = H;
@@ -101,11 +128,20 @@ export function render(canvas, tpl, a, o, scale = 1) {
   drawBg(g, w, h, t, a, lay);
   const c = { W: w, H: h, p: lay.p };
   for (const k of t.decor || []) drawDecor(g, k, c);
+  if (t.fx && t.fx.length) drawFx(g, w, h, t.fx, a.fx);
+  const lay2 = LAYOUTS[t.layout];
+  if (lay2 && (LAYOUT_SIZES[t.layout] || []).includes(tpl.size)) {
+    lay2(g, { W: w, H: h, t, a, o, story: tpl.size === "story", k: scale });
+    if (a.overlayArt) g.drawImage(a.overlayArt, 0, 0, w, h);
+    drawMark(g, w, h, lay); g.restore(); return canvas;
+  }
+  { const gx = lay.p.cx * w, gy = lay.p.cy * h, gr = lay.p.w * w * 0.95, gl = g.createRadialGradient(gx, gy, gr * 0.3, gx, gy, gr); gl.addColorStop(0, "rgba(255,246,208,.55)"); gl.addColorStop(1, "rgba(255,246,208,0)"); g.fillStyle = gl; g.fillRect(0, 0, w, h); }
   // portrait: hard flat shadow, outline, then the image clipped to the frame
   const pw = lay.p.w * w, px = lay.p.cx * w - pw / 2, py = lay.p.cy * h - pw / 2, lw = Math.max(4, pw * 0.024);
   g.save(); g.translate(pw * 0.028, pw * 0.034); shapePath(g, t.shape, px, py, pw); g.fillStyle = "rgba(16,48,31,.4)"; g.fill(); g.restore();
   g.save(); shapePath(g, t.shape, px, py, pw); g.clip(); if (a.portrait) cover(g, a.portrait, px, py, pw, pw); else { g.fillStyle = "#1f5c36"; g.fillRect(px, py, pw, pw); } g.restore();
   shapePath(g, t.shape, px, py, pw); g.lineWidth = lw; g.strokeStyle = t.frame || INK; g.lineJoin = "round"; g.stroke();
+  { const inset = lw * 0.9; g.save(); g.globalAlpha = 0.55; shapePath(g, t.shape, px + inset, py + inset, pw - inset * 2); g.lineWidth = Math.max(2, lw * 0.28); g.strokeStyle = "#ffffff"; g.stroke(); g.restore(); }
   if (lay.stamps && hasStamps) {
     const n = Math.min(3, a.stamps.length), s = lay.stamps.s * w, gap = s * 0.2, tot = n * s + (n - 1) * gap;
     for (let i = 0; i < n; i++) g.drawImage(a.stamps[i], w / 2 - tot / 2 + i * (s + gap), lay.stamps.y * h - s / 2, s, s);
