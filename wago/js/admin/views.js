@@ -17,7 +17,7 @@ export function signin(act, wallets, note) {
 }
 
 export function shell(S, act, body) {
-  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["events", "Events"], ["studio", "Studio"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
+  const tabs = S.role === "admin" ? [["find", "Find a WAGO"], ["stamps", "Stamps"], ["events", "Events"], ["sets", "Sets"], ["studio", "Studio"], ["moderation", "Moderation"], ["activity", "Activity"]] : [["moderation", "Moderation"]];
   return h("div", null,
     h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "WAGO admin"), h("button", { class: "wg-link", onclick: act.signOut }, `Sign out (${S.role})`)),
     h("div", { class: "wg-tabs", role: "group", "aria-label": "Sections" }, tabs.map(([k, l]) => h("button", { class: "wg-tab", "aria-pressed": String(S.tab === k), onclick: () => act.tab(k) }, l))),
