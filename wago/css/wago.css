@@ -91,3 +91,4 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 /* event code + bulk */
 .wg-code{margin:14px 0 4px;padding:14px 16px;border-radius:18px;background:rgba(18,64,42,.07)}.wg-code .wg-lbl{margin-top:0}
 .wg-mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:800;letter-spacing:.06em}
+.wg-cap{margin:16px 0 4px;padding:14px;border-radius:16px;background:rgba(18,64,42,.07)}.wg-cap textarea{width:100%;resize:vertical;min-height:4.4em;font:inherit;line-height:1.35}.wg-cap .wg-row{margin:8px 0;align-items:center;gap:8px 14px}
