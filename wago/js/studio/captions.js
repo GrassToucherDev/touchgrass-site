@@ -105,6 +105,7 @@ const SLUG_POOLS = {
 };
 const LAYOUT_POOLS = {
   card: ["{n} as a card. Founding energy, outdoor energy.", "Pulled {n} out of the binder. Holo shine and all.", "{name}'s card. {n}, edition and stamps on display."],
+  cardback: ["Flip side of {n}. Edition and stamps on the back.", "The back of the card: {n}, stamps and all.", "{name}'s card, flipped. {n}."],
   polaroid: ["Polaroid of {n}, taken outside, obviously.", "Instant photo. Instant fresh air. {n}.", "{n}, caught mid-walk."],
   postcard: ["Postcard from {n}. Wish you were here.", "Mail from the meadow. Love, {n}."],
   poster: ["Coming to a park near you: {n}.", "{n}. Rated O for Outdoors.", "Now showing: {n} touches grass."],

@@ -89,6 +89,42 @@ export function card(g, c) {
   g.restore();
 }
 
+// ---- Card back ------------------------------------------------------------------------------------------------------
+// The reverse of the trading card: tiled Touch Grass pattern, a series badge, edition and up to six earned stamps.
+export function cardback(g, c) {
+  const { W, H, a, o, story, k } = c;
+  let cw = W * (story ? 0.8 : 0.62); const maxH = H * (story ? 0.72 : 0.845); if (cw * 1.42 > maxH) cw = maxH / 1.42; const ch = cw * 1.42;
+  g.save(); g.translate(W / 2, H * (story ? 0.47 : 0.49)); g.rotate(story ? 0.02 : 0.025);
+  const x = -cw / 2, y = -ch / 2, R = cw * 0.055, lw = Math.max(4, cw * 0.012), T = a.tex || {};
+  g.save(); g.shadowColor = "rgba(8,26,16,.45)"; g.shadowBlur = cw * 0.07 * k; g.shadowOffsetY = cw * 0.035 * k; rrect(g, x, y, cw, ch, R); g.fillStyle = "#f3d27a"; g.fill(); g.restore();
+  const fg = g.createLinearGradient(x, y, x + cw, y + ch); [[0, "#ffe08a"], [0.25, "#ff9ec7"], [0.5, "#8fd9ff"], [0.75, "#b6f08a"], [1, "#ffd36e"]].forEach(([p, col]) => fg.addColorStop(p, col));
+  rrect(g, x, y, cw, ch, R); g.fillStyle = fg; g.fill(); if (T.foil) { g.save(); g.clip(); cover(g, T.foil, x, y, cw, ch); g.restore(); } rrect(g, x, y, cw, ch, R); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
+  const b = cw * 0.035, ix = x + b, iy = y + b, iw = cw - 2 * b, ih = ch - 2 * b;
+  rrect(g, ix, iy, iw, ih, R * 0.7); g.fillStyle = "#0a0c0b"; g.fill();
+  if (a.tile) { g.save(); g.clip(); g.globalAlpha = 0.34; const tw = iw * 0.5, th = tw * (a.tile.height / a.tile.width); for (let ty = iy - th * 0.3; ty < iy + ih; ty += th) for (let tx = ix - tw * 0.2; tx < ix + iw; tx += tw) g.drawImage(a.tile, tx, ty, tw, th); g.restore(); }
+  rrect(g, ix, iy, iw, ih, R * 0.7); g.lineWidth = lw * 0.6; g.strokeStyle = INK; g.stroke();
+  // series badge
+  const bx = 0, by = iy + ih * 0.3, br = iw * 0.27;
+  g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.arc(bx, by, br * 0.86, 0, Math.PI * 2); g.setLineDash([br * 0.09, br * 0.07]); g.lineWidth = lw * 0.55; g.strokeStyle = "#2f7d3a"; g.stroke(); g.setLineDash([]);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#12402a";
+  const f1 = fitW(g, "WAGO", disp, br * 0.62, br * 1.5); g.font = disp(f1); g.fillText("WAGO", bx, by - br * 0.2);
+  const f2 = fitW(g, "ORIGINS", disp, br * 0.36, br * 1.5); g.font = disp(f2); g.fillStyle = ORANGE; g.fillText("ORIGINS", bx, by + br * 0.28);
+  // edition + name
+  const ey = by + br + ih * 0.075, ed = o.showNumber && o.number ? `#${o.number} of 999` : "WAGO ORIGINS", es = fitW(g, ed, disp, iw * 0.075, iw * 0.84);
+  g.font = disp(es); g.fillStyle = CREAM; g.fillText(ed, 0, ey);
+  const nm = who(o); if (nm) { const ns = fitW(g, nm, body, iw * 0.05, iw * 0.8); g.font = body(ns); g.fillStyle = "#f6a93b"; g.fillText(nm, 0, ey + es * 0.85); }
+  // stamp tray
+  const count = stampCount(a, o), imgs = (a.stamps || []).slice(0, 6), ty = iy + ih * 0.7, th = ih * 0.215, tx = ix + iw * 0.07, tw = iw * 0.86;
+  rrect(g, tx, ty, tw, th, cw * 0.03); g.fillStyle = "rgba(251,241,207,.94)"; g.fill(); g.lineWidth = lw * 0.6; g.strokeStyle = INK; g.stroke();
+  if (imgs.length) {
+    const cols = Math.min(3, imgs.length), rows = Math.ceil(imgs.length / 3), sz = Math.min(tw * 0.26, (th * 0.78) / rows), gap = sz * 0.18, gw = cols * sz + (cols - 1) * gap, gh = rows * sz + (rows - 1) * gap;
+    imgs.forEach((im, i) => { const r = Math.floor(i / 3), cc = i % 3, rc = Math.min(3, imgs.length - r * 3), rw = rc * sz + (rc - 1) * gap; g.drawImage(im, -rw / 2 + cc * (sz + gap), ty + th * 0.1 + (th * 0.8 - gh) / 2 + r * (sz + gap), sz, sz); });
+  } else { g.font = body(th * 0.2); g.fillStyle = MUTED; g.fillText("Stamps go here", 0, ty + th / 2); }
+  g.font = body(ih * 0.03); g.fillStyle = CREAM; g.fillText(`${count} ${count === 1 ? "stamp" : "stamps"} earned`, 0, ty + th + ih * 0.04);
+  g.restore();
+}
+
 // ---- Polaroid -------------------------------------------------------------------------------------------------------
 function tape(g, x, y, w, h, rot) { g.save(); g.translate(x, y); g.rotate(rot); g.fillStyle = "rgba(255,226,120,.82)"; g.fillRect(-w / 2, -h / 2, w, h); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(-w / 2, -h / 2, w, h * 0.18); g.restore(); }
 export function polaroid(g, c) {
@@ -169,6 +205,6 @@ export function poster(g, c) {
   if (!story) for (const [ins, lw, al] of [[0.025, 3, 0.85], [0.033, 1.5, 0.6]]) { g.strokeStyle = `rgba(251,241,207,${al})`; g.lineWidth = lw; g.strokeRect(W * ins, W * ins, W * (1 - 2 * ins), H - 2 * W * ins); }
 }
 
-export const LAYOUTS = { card, polaroid, postcard, poster };
+export const LAYOUTS = { card, cardback, polaroid, postcard, poster };
 // Which sizes each layout is designed for; any other size falls back to the standard layout.
-export const LAYOUT_SIZES = { card: ["square", "story"], polaroid: ["square", "story"], postcard: ["square"], poster: ["square", "story"] };
+export const LAYOUT_SIZES = { card: ["square", "story"], cardback: ["square", "story"], polaroid: ["square", "story"], postcard: ["square"], poster: ["square", "story"] };
