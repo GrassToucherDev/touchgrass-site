@@ -18,3 +18,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wp-btn{display:inline-flex;align-items:center;border-radius:16px;background:var(--orange);color:var(--ink);font:800 16px Nunito,sans-serif;padding:12px 24px;min-height:48px;text-decoration:none;box-shadow:0 4px 0 var(--oshadow)}
 .wp-link{display:block;margin:14px 0 0;color:#1f5c36;font-weight:800}
 .wp-btn:focus-visible,.wp-link:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+.wp-nav{position:relative;display:flex;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 0;font:800 14px Nunito,sans-serif}
+.wp-nav a{color:var(--cream);text-decoration:none}.wp-nav a:first-child{font:400 18px var(--display)}.wp-nav+.wp{padding-top:14px}
+.wp-share{border:2px solid var(--forest);background:transparent;color:var(--forest);border-radius:16px;font:800 15px Nunito,sans-serif;padding:10px 22px;min-height:44px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.wp-share:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
