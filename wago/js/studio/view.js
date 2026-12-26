@@ -66,7 +66,10 @@ function build(c0) {
       h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[catOf(t)] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); capReset(); refresh(); } },
         h("canvas", { "data-slug": t.slug, "aria-hidden": "true" }), h("span", null, t.name))))));
     node.append(h("div", { class: "wg-studio-grid" },
-      h("div", { class: "wg-studio-prev" }, preview, hint),
+      h("div", { class: "wg-studio-prev" }, preview, hint,
+        h("div", { class: "wg-prevbar" },
+          h("button", { class: "wg-btn wg-btn-sm", disabled: !!busy, onclick: canShareFiles ? share : download }, canShareFiles ? (busy === "share" ? "Preparing\u2026" : "Share or save") : "Download PNG"),
+          h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: !!busy, onclick: shareX }, "Share to X"))),
       h("div", { class: "wg-studio-side" },
         h("div", { class: "wg-opts" },
           h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; capShow(); refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),

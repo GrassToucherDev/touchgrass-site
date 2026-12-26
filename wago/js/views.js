@@ -3,14 +3,26 @@ import { h } from "./dom.js";
 import { stampArt } from "./stampart.js";
 import { studioFor } from "./studio/view.js";
 
+const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+// A phone browser has no wallet inside it, so offer to reopen this exact page inside the wallet app (their official "browse" links).
+const inWallet = (base) => `${base}${encodeURIComponent(location.href)}?ref=${encodeURIComponent(location.origin)}`;
+
 export function welcome(act, wallets, note) {
   return h("section", { class: "wg-panel" },
     h("h1", { class: "wg-h1" }, "Your WAGOs"),
     h("p", { class: "wg-p" }, "Connect the wallet that holds your WAGO Origins. You\u2019ll sign a free message to prove it\u2019s yours. No transaction, no cost."),
     wallets.length
       ? h("div", { class: "wg-row" }, wallets.map((w) => h("button", { class: "wg-btn", onclick: () => act.signIn(w) }, `Connect ${w.name}`)))
-      : h("p", { class: "wg-fine" }, "No Solana wallet found in this browser. Open this page inside your wallet app\u2019s browser, or install Phantom or Solflare."),
-    note && h("p", { class: "wg-err", role: "alert" }, note));
+      : isPhone()
+        ? h("div", null, h("p", { class: "wg-fine" }, "On a phone, open this page inside your wallet app so it can see your WAGO."),
+            h("div", { class: "wg-row" }, h("a", { class: "wg-btn", href: inWallet("https://phantom.app/ul/browse/") }, "Open in Phantom"), h("a", { class: "wg-btn wg-ghost", href: inWallet("https://solflare.com/ul/v1/browse/") }, "Open in Solflare")))
+        : h("div", null, h("p", { class: "wg-fine" }, "No Solana wallet found in this browser. Install one, then come back and reload this page."),
+            h("div", { class: "wg-row" }, h("a", { class: "wg-btn", href: "https://phantom.app/download", target: "_blank", rel: "noopener" }, "Get Phantom"), h("a", { class: "wg-btn wg-ghost", href: "https://solflare.com/download", target: "_blank", rel: "noopener" }, "Get Solflare"))),
+    note && h("p", { class: "wg-err", role: "alert" }, note),
+    h("ul", { class: "wg-perks", "aria-label": "What you can do" },
+      h("li", null, h("b", null, "Make shareable images. "), "Cards, polaroids, wallpapers and banners with your WAGO on them."),
+      h("li", null, h("b", null, "Collect stamps. "), "Your stamp book grows as you do things in the real world."),
+      h("li", null, h("b", null, "Get a public page. "), "A home for your WAGO that you can link to.")));
 }
 
 export function unavailable() {
@@ -23,18 +35,21 @@ export function empty() {
     h("button", { class: "wg-btn", onclick: () => location.reload() }, "Check again"));
 }
 
+const TABS = [["studio", "Studio"], ["stamps", "Stamps"], ["profile", "Profile"]];
+
 export function dashboard(state, act) {
-  const sel = state.characters.find((c) => c.mint === state.selected) || state.characters[0];
+  const sel = state.characters.find((c) => c.mint === state.selected) || state.characters[0], tab = TABS.some(([k]) => k === state.tab) ? state.tab : "studio";
+  const sd = state.stamps[sel.mint], fresh = sd && sd.fresh ? sd.fresh.size : 0;
   return h("div", null,
     h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "My WAGOs"), h("button", { class: "wg-link", onclick: act.signOut }, "Disconnect")),
-    h("ul", { class: "wg-grid", "aria-label": "Your WAGOs" }, state.characters.map((c) =>
+    state.characters.length > 1 && h("ul", { class: "wg-grid", "aria-label": "Your WAGOs" }, state.characters.map((c) =>
       h("li", null, h("button", { class: "wg-tile", "aria-pressed": c.mint === sel.mint ? "true" : "false", onclick: () => act.select(c.mint) },
         h("img", { src: c.image, alt: `WAGO #${c.number}`, loading: "lazy", width: "160", height: "160" }),
         h("span", { class: "wg-tn" }, c.nickname && c.textReview === "ok" ? c.nickname : `#${c.number}`),
         c.mint === state.primaryMint && h("span", { class: "wg-badge" }, "Primary"))))),
-    editor(sel, state, act),
-    studioFor(sel, state.stamps[sel.mint]),
-    stampBook(sel, state, act));
+    h("div", { class: "wg-tabs wg-dtabs", role: "group", "aria-label": "WAGO sections" }, TABS.map(([k, l]) =>
+      h("button", { class: "wg-tab", "aria-pressed": String(tab === k), onclick: () => act.tab(k) }, l, k === "stamps" && fresh > 0 && h("span", { class: "wg-new" }, "new")))),
+    tab === "studio" ? studioFor(sel, sd) : tab === "stamps" ? stampBook(sel, state, act) : editor(sel, state, act));
 }
 
 const CAT = { origins: "Origins", outdoors: "Outdoors", community: "Community", environmental_impact: "Environmental impact", brand_appearances: "Brand appearances", seasonal: "Seasonal" };
