@@ -4,6 +4,7 @@ import { h } from "../dom.js";
 import { getBlob, api } from "../api.js";
 import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "./templates.js";
+import { options as capOptions, compose, fits, X_LIMIT, LINK_COST } from "./captions.js";
 import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
 
 bindAuth(getBlob);
@@ -23,7 +24,7 @@ export const resetStudio = () => cache.clear();
 
 function build(c0) {
   let c = c0, stampSlugs = [], tpls = [], assets = null, status = "loading", err = "", busy = "";
-  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true };
+  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true, capIdx: 0, capText: "", capDirty: false, tags: true };
   let ticket = 0, stampImgs = new Map(), stampCount;
 
   const node = h("section", { class: "wg-panel wg-studio", "aria-label": "WAGO Studio" });
@@ -62,28 +63,52 @@ function build(c0) {
       h("div", { class: "wg-seg", role: "group", "aria-label": "Category" }, [h("button", { class: "wg-segb", "aria-pressed": String(st.cat === "all"), onclick: () => pick({ cat: "all" }) }, "All"), ...cats.map(([k, l]) => h("button", { class: "wg-segb", "aria-pressed": String(st.cat === k), onclick: () => pick({ cat: k }) }, l))]));
     const list = visible();
     gridBox.replaceChildren(h("ul", { class: `wg-tpls s-${st.size}`, "aria-label": "Templates" }, list.map((t) => h("li", null,
-      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[t.category] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); refresh(); } },
+      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[t.category] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); capReset(); refresh(); } },
         h("canvas", { "data-slug": t.slug, "aria-hidden": "true" }), h("span", null, t.name))))));
     node.append(h("div", { class: "wg-studio-grid" },
       h("div", { class: "wg-studio-prev" }, preview, hint),
       h("div", { class: "wg-studio-side" },
         h("div", { class: "wg-opts" },
-          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),
-          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; refresh(); } }), "Show my WAGO number")),
+          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; capShow(); refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),
+          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; capShow(); refresh(); } }), "Show my WAGO number")),
         h("div", { class: "wg-row wg-acts" },
           canShareFiles && h("button", { class: "wg-btn", disabled: !!busy, onclick: share }, busy === "share" ? "Preparing\u2026" : "Share or save"),
           h("button", { class: canShareFiles ? "wg-btn wg-ghost" : "wg-btn", disabled: !!busy, onclick: download }, "Download PNG"),
           h("button", { class: "wg-btn wg-ghost", disabled: !!busy, onclick: shareX }, "Share to X")),
+        h("div", { class: "wg-cap" },
+          h("label", { class: "wg-lbl", for: "wg-cap-t" }, "Caption"),
+          capArea = h("textarea", { class: "wg-in", id: "wg-cap-t", rows: "3", maxlength: "240", oninput: (e) => { st.capText = e.target.value; st.capDirty = true; capShow(); } }),
+          h("div", { class: "wg-row" },
+            h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => { st.capDirty = false; st.capIdx += 1; capShow(); } }, "Another idea"),
+            h("button", { class: "wg-btn wg-btn-sm", onclick: copyCaption }, "Copy caption"),
+            h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.tags ? true : null, onchange: (e) => { st.tags = e.target.checked; capShow(); } }), "Add hashtags")),
+          capCount = h("p", { class: "wg-fine" }), h("p", { class: "wg-fine" }, "Written to be posted as is. Change anything you like.")),
         msg, filters, gridBox)));
+    capShow();
     refresh();
   }
   const mark = () => gridBox.querySelectorAll(".wg-tpl").forEach((b) => b.setAttribute("aria-pressed", String(b.querySelector("canvas").dataset.slug === st.slug)));
-  function pick(p) { Object.assign(st, p); const v = visible(); if (!v.some((t) => t.slug === st.slug)) st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; paint(); }
+  function pick(p) { Object.assign(st, p); const v = visible(); if (!v.some((t) => t.slug === st.slug)) { st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; st.capIdx = 0; st.capDirty = false; } paint(); }
 
   // Tells the server a real image was made (earns First Share once). Never blocks or breaks the download.
   function noteExport() { api.studioExport(c.mint).then((r) => { if (r && r.awarded) window.dispatchEvent(new CustomEvent("wago:stamp-earned", { detail: { mint: c.mint } })); }).catch(() => {}); }
-  const CAPTIONS = { good_morning: "GM from WAGO #N. Time to touch grass.", good_night: "Goodnight from WAGO #N. Touch grass tomorrow.", touch_grass_tuesday: "Touch Grass Tuesday with WAGO #N.", weekend: "WAGO #N is off the clock. Phones down, grass up.", motivational: "WAGO #N says: keep growing.", seasonal: "Season check-in from WAGO #N.", reaction: "WAGO #N, reacting.", profile_banner: "New banner, courtesy of WAGO #N.", mobile_wallpaper: "WAGO #N on my lock screen.", passport_card: "WAGO #N, verified holder.", achievement_card: "WAGO #N earned a few stamps.", community_event: "WAGO #N is showing up. Come touch grass with us." };
-  const caption = () => (CAPTIONS[(current() || {}).category] || "WAGO #N is out touching grass.").replace("#N", `#${c.number}`);
+  // Captions: suggestions per template (see captions.js), editable. The link to the WAGO page is added when sharing.
+  const capCtx = () => ({ number: c.number, name: st.showName ? nick() : "", stampCount });
+  const capOpts = () => (current() ? capOptions(current(), capCtx()) : []);
+  const capLive = () => compose(st.capText, st.tags);
+  const link = () => `${location.origin}/wago/${c.number}`;
+  let capArea = null, capCount = null;
+  function capShow() {
+    if (!st.capDirty) { const o = capOpts(); st.capText = o.length ? o[st.capIdx % o.length] : ""; }
+    if (capArea && capArea.value !== st.capText) capArea.value = st.capText;
+    if (capCount) { const n = capLive().length + 1 + LINK_COST; capCount.textContent = `${n} of ${X_LIMIT} on X, link included`; capCount.className = n > X_LIMIT ? "wg-err" : "wg-fine"; }
+  }
+  const capReset = () => { st.capIdx = 0; st.capDirty = false; capShow(); };
+  const caption = () => capLive() || `WAGO #${c.number} is out touching grass.`;
+  async function copyCaption() {
+    try { await navigator.clipboard.writeText(`${caption()}\n${link()}`); say("Caption copied, with the link to your WAGO page."); }
+    catch { capArea && capArea.select(); say("Couldn\u2019t copy automatically. The caption is selected, so copy it by hand.", true); }
+  }
   const fileName = () => `wago-${c.number}-${st.slug}.png`;
   async function blobNow() { const t = current(); await draw(preview, t, 1); return toBlob(preview); }
   async function download() {
