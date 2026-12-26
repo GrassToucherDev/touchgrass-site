@@ -1,9 +1,13 @@
 // Built-in Studio templates. Same "simple spec" admins edit, so any of these can be copied and tweaked in the admin.
+// Categories are content types: what the image says or is for. The size picker separates posts, banners and wallpapers.
 export const CATEGORIES = [
-  ["good_morning", "Good Morning"], ["good_night", "Good Night"], ["touch_grass_tuesday", "Touch Grass Tuesday"], ["weekend", "Weekend"],
-  ["motivational", "Motivational"], ["seasonal", "Seasonal"], ["reaction", "Reaction Images"], ["profile_banner", "Profile Banners"],
-  ["mobile_wallpaper", "Mobile Wallpapers"], ["passport_card", "Passport Cards"], ["achievement_card", "Achievement Cards"], ["community_event", "Community Events"],
+  ["good_morning", "Good Morning"], ["good_night", "Good Night"], ["card", "Cards"], ["touch_grass_tuesday", "Touch Grass Tuesday"],
+  ["weekend", "Weekend"], ["community_event", "Cleanups & Events"], ["motivational", "Motivational"], ["seasonal", "Seasonal"],
+  ["reaction", "Reactions"], ["poster", "Posters"], ["profile_banner", "Profile Banners"], ["mobile_wallpaper", "Wallpapers"],
 ];
+// Older template records (made before the reorganisation) keep working: these categories now live under Cards.
+export const LEGACY_CATEGORY = { passport_card: "card", achievement_card: "card" };
+export const catOf = (t) => LEGACY_CATEGORY[t.category] || t.category;
 export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
 const CREAM = "#fbf1cf", INK = "#10301f", YEL = "#ffd60a";
 const spec = (from, to, o = {}) => ({ bg: { from, to, angle: o.angle ?? 180, pattern: o.pattern || "none", patternColor: o.pc || "#ffffff" }, decor: o.decor || [], shape: o.shape || "rounded", titleStyle: o.style || "plain", title: o.title || "", titleColor: o.tc || CREAM, subtitle: o.sub || "", subColor: o.sc || CREAM, frame: o.frame || INK, stamps: !!o.stamps, layout: o.layout || "standard", accent: o.accent || "green", fx: o.fx || [] });
@@ -36,22 +40,22 @@ export const BUILTIN = [
   T("wall-meadow", "Seaside", "mobile_wallpaper", "story", spec("#bfe8ff", "#9ed97a", { decor: [] }), "story-seaside"),
   T("wall-night", "Night sky", "mobile_wallpaper", "story", spec("#1b1f4a", "#3b2f7a", { decor: ["stars", "moon", "hills"], shape: "arch" })),
   T("wall-sunrise", "Sunrise", "mobile_wallpaper", "story", spec("#ffd9a0", "#f9a65a", { fx: ["glow", "sparkle"], decor: [] }), "story-golden"),
-  T("passport-card", "Passport card", "passport_card", "square", spec("#12402a", "#1f5c36", { pattern: "tiles", title: "WAGO PASSPORT", sub: "Verified holder", stamps: true })),
-  T("achv-stamps", "Achievement unlocked", "achievement_card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle"], pattern: "rays", decor: [], title: "ACHIEVEMENT", sub: "Earned the hard way", stamps: true })),
+  T("passport-card", "Passport card", "card", "square", spec("#12402a", "#1f5c36", { pattern: "tiles", title: "WAGO PASSPORT", sub: "Verified holder", stamps: true })),
+  T("achv-stamps", "Achievement unlocked", "card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle"], pattern: "rays", decor: [], title: "ACHIEVEMENT", sub: "Earned the hard way", stamps: true })),
   T("event-meetup", "Meetup", "community_event", "square", spec("#2f7d3a", "#12402a", { fx: ["confetti", "grass"], decor: [], title: "COMMUNITY MEETUP", sub: "Come touch grass with us" })),
   T("event-cleanup", "Cleanup crew", "community_event", "square", spec("#7cc7f0", "#c8f0d0", { fx: ["grass", "leaf"], decor: ["clouds", "grass"], title: "CLEANUP CREW", sub: "Leave it better than you found it", shape: "circle" })),
   // Layout templates: whole compositions rather than a framed portrait.
-  T("card-holo", "Holo trading card", "achievement_card", "square", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "FOUNDING WAGO", sub: "Verified holder", stamps: true })),
-  T("card-sun", "Sunny trading card", "achievement_card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle", "glow"], layout: "card", pattern: "rays", decor: ["bokeh"], title: "GRASS TOUCHER", sub: "Out here touching grass", stamps: true })),
-  T("card-night", "Midnight trading card", "passport_card", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "card", decor: [], title: "NIGHT OWL", sub: "Grass in the morning", stamps: true }), "moonlit"),
-  T("card-story", "Trading card wallpaper", "mobile_wallpaper", "story", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "WAGO ORIGINS", sub: "Verified holder", stamps: true })),
+  T("card-holo", "Holo card", "card", "square", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "FOUNDING WAGO", sub: "Verified holder", stamps: true })),
+  T("card-sun", "Sunny card", "card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle", "glow"], layout: "card", pattern: "rays", decor: ["bokeh"], title: "GRASS TOUCHER", sub: "Out here touching grass", stamps: true })),
+  T("card-night", "Midnight card", "card", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "card", decor: [], title: "NIGHT OWL", sub: "Grass in the morning", stamps: true }), "moonlit"),
+  T("card-story", "Card wallpaper", "card", "story", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "WAGO ORIGINS", sub: "Verified holder", stamps: true })),
   T("pola-meadow", "Polaroid meadow", "good_morning", "square", spec("#bfe8ff", "#9ed97a", { layout: "polaroid", decor: [], title: "GM FROM THE MEADOW", sub: "Time to touch grass" }), "spring"),
   T("pola-night", "Polaroid night", "good_night", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "polaroid", decor: ["bokeh"], title: "GOODNIGHT", sub: "Touch grass tomorrow" }), "moonlit"),
   T("pola-weekend", "Polaroid weekend", "weekend", "square", spec("#ffd60a", "#ec7b1f", { fx: ["confetti"], layout: "polaroid", decor: ["confetti", "sparkles"], title: "WEEKEND VIBES", sub: "Phones down. Grass up." })),
   T("pola-story", "Polaroid wallpaper", "mobile_wallpaper", "story", spec("#bfe8ff", "#9ed97a", { layout: "polaroid", decor: [], title: "OUT TOUCHING GRASS", sub: "Back soon" }), "story-golden"),
   T("post-meadow", "Greetings from the meadow", "seasonal", "square", spec("#bfe8ff", "#e9fbd0", { layout: "postcard", decor: [], title: "GREETINGS FROM THE MEADOW", sub: "Wish you were here", stamps: true }), "sunrise-meadow"),
   T("post-summer", "Summer postcard", "seasonal", "square", spec("#7cc7f0", "#ffe9a0", { layout: "postcard", accent: "orange", decor: [], title: "GREETINGS FROM SUMMER", sub: "Long days, soft grass", stamps: true }), "seaside"),
-  T("poster-movie", "Movie poster", "reaction", "square", spec("#12402a", "#12402a", { layout: "poster", title: "THE GRASS TOUCHER", sub: "He went outside. Everything changed." })),
-  T("poster-sun", "Blockbuster poster", "motivational", "square", spec("#12402a", "#12402a", { layout: "poster", title: "TOUCH GRASS", sub: "This summer, go outside." })),
-  T("poster-story", "Poster wallpaper", "mobile_wallpaper", "story", spec("#12402a", "#12402a", { layout: "poster", title: "THE GRASS TOUCHER", sub: "He went outside. Everything changed." })),
+  T("poster-movie", "Movie poster", "poster", "square", spec("#12402a", "#12402a", { layout: "poster", title: "THE GRASS TOUCHER", sub: "He went outside. Everything changed." })),
+  T("poster-sun", "Blockbuster poster", "poster", "square", spec("#12402a", "#12402a", { layout: "poster", title: "TOUCH GRASS", sub: "This summer, go outside." })),
+  T("poster-story", "Poster wallpaper", "poster", "story", spec("#12402a", "#12402a", { layout: "poster", title: "THE GRASS TOUCHER", sub: "He went outside. Everything changed." })),
 ];

@@ -101,8 +101,10 @@ test("every built-in template is valid for the server, so copying one in the adm
   assert.ok(BUILTIN.length >= 24);
   assert.equal(new Set(BUILTIN.map((t) => t.slug)).size, BUILTIN.length, "slugs are unique");
   for (const t of BUILTIN) assert.doesNotThrow(() => T.validateTemplate({ ...t, status: "draft" }), t.slug);
-  assert.deepEqual(CATEGORIES.map((c) => c[0]).sort(), [...T.CATEGORIES].sort(), "client and server agree on categories");
-  for (const cat of T.CATEGORIES) assert.ok(BUILTIN.some((t) => t.category === cat), `a template for ${cat}`);
+  const client = CATEGORIES.map((c) => c[0]);
+  assert.ok(client.every((k) => T.CATEGORIES.includes(k)), "the server accepts every category the Studio lists");
+  assert.deepEqual(T.CATEGORIES.filter((k) => !client.includes(k)).sort(), ["achievement_card", "passport_card"], "the only extra server categories are the two retired ones, kept for older templates");
+  for (const cat of client) assert.ok(BUILTIN.some((t) => t.category === cat), `a template for ${cat}`);
   assert.ok(["square", "banner", "story"].every((s) => BUILTIN.some((t) => t.size === s)));
 });
 

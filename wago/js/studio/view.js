@@ -3,7 +3,7 @@
 import { h } from "../dom.js";
 import { getBlob, api } from "../api.js";
 import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
-import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "./templates.js";
+import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "./templates.js";
 import { options as capOptions, compose, fits, X_LIMIT, LINK_COST } from "./captions.js";
 import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
 
@@ -36,7 +36,7 @@ function build(c0) {
 
   const nick = () => (c.nickname && c.textReview === "ok" ? c.nickname : "");
   const current = () => tpls.find((t) => t.slug === st.slug);
-  const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || t.category === st.cat));
+  const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || catOf(t) === st.cat));
   const say = (m, bad) => { msg.textContent = m || ""; msg.className = bad ? "wg-err" : "wg-ok"; };
   const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, stampCount });
 
@@ -57,13 +57,13 @@ function build(c0) {
     node.replaceChildren(h("h2", { class: "wg-h2" }, "WAGO Studio"), h("p", { class: "wg-fine" }, "Make shareable images of your WAGO. Everything is built in your browser, and every image carries a small Touch Grass mark."));
     if (status === "loading") return void node.append(h("p", { class: "wg-fine", "aria-busy": "true" }, "Loading your WAGO\u2026"));
     if (status === "error") return void node.append(h("p", { class: "wg-err" }, err), h("button", { class: "wg-btn wg-btn-sm", onclick: start }, "Try again"));
-    const sizes = [...new Set(tpls.map((t) => t.size))], cats = CATEGORIES.filter(([k]) => tpls.some((t) => t.size === st.size && t.category === k));
+    const sizes = [...new Set(tpls.map((t) => t.size))], cats = CATEGORIES.filter(([k]) => tpls.some((t) => t.size === st.size && catOf(t) === k));
     filters.replaceChildren(
       h("div", { class: "wg-seg", role: "group", "aria-label": "Size" }, Object.keys(SIZES).filter((k) => sizes.includes(k)).map((k) => h("button", { class: "wg-segb", "aria-pressed": String(st.size === k), onclick: () => pick({ size: k, cat: "all" }) }, SIZE_LABEL[k]))),
       h("div", { class: "wg-seg", role: "group", "aria-label": "Category" }, [h("button", { class: "wg-segb", "aria-pressed": String(st.cat === "all"), onclick: () => pick({ cat: "all" }) }, "All"), ...cats.map(([k, l]) => h("button", { class: "wg-segb", "aria-pressed": String(st.cat === k), onclick: () => pick({ cat: k }) }, l))]));
     const list = visible();
     gridBox.replaceChildren(h("ul", { class: `wg-tpls s-${st.size}`, "aria-label": "Templates" }, list.map((t) => h("li", null,
-      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[t.category] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); capReset(); refresh(); } },
+      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[catOf(t)] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); capReset(); refresh(); } },
         h("canvas", { "data-slug": t.slug, "aria-hidden": "true" }), h("span", null, t.name))))));
     node.append(h("div", { class: "wg-studio-grid" },
       h("div", { class: "wg-studio-prev" }, preview, hint),
