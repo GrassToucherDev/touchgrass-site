@@ -119,6 +119,18 @@ function drawFx(g, W, H, names, imgs) {
   }
 }
 
+// The WAGO alone with a cream sticker edge and a soft shadow. The art is a bust cut off at the bottom, so the edge is clipped there.
+function drawSticker(g, cut, cx, cy, size) {
+  const x = cx - size / 2, y = cy - size / 2, r = Math.max(3, size * 0.02);
+  const sil = document.createElement("canvas"); sil.width = cut.width; sil.height = cut.height; const sg = sil.getContext("2d");
+  sg.drawImage(cut, 0, 0); sg.globalCompositeOperation = "source-in"; sg.fillStyle = "#fff6d6"; sg.fillRect(0, 0, sil.width, sil.height);
+  g.save(); g.beginPath(); g.rect(x - size, y - size, size * 3, size * 2); g.clip();
+  g.shadowColor = "rgba(16,48,31,.45)"; g.shadowBlur = size * 0.05; g.shadowOffsetY = size * 0.025;
+  for (let i = 0; i < 20; i++) { const an = (i / 20) * Math.PI * 2; g.drawImage(sil, x + Math.cos(an) * r, y + Math.sin(an) * r, size, size); }
+  g.restore();
+  g.drawImage(cut, x, y, size, size);
+}
+
 export function render(canvas, tpl, a, o, scale = 1) {
   const [bw, bh] = SIZES[tpl.size], W = Math.round(bw * scale), H = Math.round(bh * scale);
   canvas.width = W; canvas.height = H;
@@ -136,12 +148,16 @@ export function render(canvas, tpl, a, o, scale = 1) {
     drawMark(g, w, h, lay); g.restore(); return canvas;
   }
   { const gx = lay.p.cx * w, gy = lay.p.cy * h, gr = lay.p.w * w * 0.95, gl = g.createRadialGradient(gx, gy, gr * 0.3, gx, gy, gr); gl.addColorStop(0, "rgba(255,246,208,.55)"); gl.addColorStop(1, "rgba(255,246,208,0)"); g.fillStyle = gl; g.fillRect(0, 0, w, h); }
-  // portrait: hard flat shadow, outline, then the image clipped to the frame
   const pw = lay.p.w * w, px = lay.p.cx * w - pw / 2, py = lay.p.cy * h - pw / 2, lw = Math.max(4, pw * 0.024);
+  const sticker = !!(o && o.cutout && a.cutout);
+  if (sticker) drawSticker(g, a.cutout, lay.p.cx * w, lay.p.cy * h, pw * 1.16);
+  else {
+  // portrait: hard flat shadow, outline, then the image clipped to the frame
   g.save(); g.translate(pw * 0.028, pw * 0.034); shapePath(g, t.shape, px, py, pw); g.fillStyle = "rgba(16,48,31,.4)"; g.fill(); g.restore();
   g.save(); shapePath(g, t.shape, px, py, pw); g.clip(); if (a.portrait) cover(g, a.portrait, px, py, pw, pw); else { g.fillStyle = "#1f5c36"; g.fillRect(px, py, pw, pw); } g.restore();
   shapePath(g, t.shape, px, py, pw); g.lineWidth = lw; g.strokeStyle = t.frame || INK; g.lineJoin = "round"; g.stroke();
   { const inset = lw * 0.9; g.save(); g.globalAlpha = 0.55; shapePath(g, t.shape, px + inset, py + inset, pw - inset * 2); g.lineWidth = Math.max(2, lw * 0.28); g.strokeStyle = "#ffffff"; g.stroke(); g.restore(); }
+  }
   if (lay.stamps && hasStamps) {
     const n = Math.min(3, a.stamps.length), s = lay.stamps.s * w, gap = s * 0.2, tot = n * s + (n - 1) * gap;
     for (let i = 0; i < n; i++) g.drawImage(a.stamps[i], w / 2 - tot / 2 + i * (s + gap), lay.stamps.y * h - s / 2, s, s);

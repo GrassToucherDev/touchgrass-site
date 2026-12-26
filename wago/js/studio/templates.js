@@ -49,6 +49,8 @@ export const BUILTIN = [
   T("card-sun", "Sunny card", "card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle", "glow"], layout: "card", pattern: "rays", decor: ["bokeh"], title: "GRASS TOUCHER", sub: "Out here touching grass", stamps: true })),
   T("card-night", "Midnight card", "card", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "card", decor: [], title: "NIGHT OWL", sub: "Grass in the morning", stamps: true }), "moonlit"),
   T("card-story", "Card wallpaper", "card", "story", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "WAGO ORIGINS", sub: "Verified holder", stamps: true })),
+  T("card-back", "Card back", "card", "square", spec("#0a0c0b", "#1c211e", { fx: ["sparkle"], layout: "cardback", pattern: "tiles", decor: ["bokeh"], title: "", sub: "", stamps: true })),
+  T("card-back-story", "Card back wallpaper", "card", "story", spec("#0a0c0b", "#1c211e", { fx: ["sparkle"], layout: "cardback", pattern: "tiles", decor: ["bokeh"], title: "", sub: "", stamps: true })),
   T("pola-meadow", "Polaroid meadow", "good_morning", "square", spec("#bfe8ff", "#9ed97a", { layout: "polaroid", decor: [], title: "GM FROM THE MEADOW", sub: "Time to touch grass" }), "spring"),
   T("pola-night", "Polaroid night", "good_night", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "polaroid", decor: ["bokeh"], title: "GOODNIGHT", sub: "Touch grass tomorrow" }), "moonlit"),
   T("pola-weekend", "Polaroid weekend", "weekend", "square", spec("#ffd60a", "#ec7b1f", { fx: ["confetti"], layout: "polaroid", decor: ["confetti", "sparkles"], title: "WEEKEND VIBES", sub: "Phones down. Grass up." })),

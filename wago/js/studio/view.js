@@ -5,6 +5,7 @@ import { getBlob, api } from "../api.js";
 import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "./templates.js";
 import { options as capOptions, compose, fits, X_LIMIT, LINK_COST } from "./captions.js";
+import { makeCutout } from "./cutout.js";
 import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
 
 bindAuth(getBlob);
@@ -24,7 +25,7 @@ export const resetStudio = () => cache.clear();
 
 function build(c0) {
   let c = c0, stampSlugs = [], tpls = [], assets = null, status = "loading", err = "", busy = "";
-  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true, capIdx: 0, capText: "", capDirty: false, tags: true };
+  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true, cutout: false, capIdx: 0, capText: "", capDirty: false, tags: true };
   let ticket = 0, stampImgs = new Map(), stampCount;
 
   const node = h("section", { class: "wg-panel wg-studio", "aria-label": "WAGO Studio" });
@@ -36,16 +37,21 @@ function build(c0) {
 
   const nick = () => (c.nickname && c.textReview === "ok" ? c.nickname : "");
   const current = () => tpls.find((t) => t.slug === st.slug);
+  // Cutout only works on the plain layouts (not card, polaroid, postcard or poster) and on WAGOs with a flat background.
+  const cutOk = () => { const t = current(); return !!(assets && assets.cutout && t && !(t.spec && t.spec.layout && t.spec.layout !== "standard")); };
+  const cutLabel = () => (!assets || !assets.cutout ? "WAGO only, no background (not available for this WAGO)" : cutOk() ? "WAGO only, no background" : "WAGO only, no background (plain templates only)");
   const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || catOf(t) === st.cat));
   const say = (m, bad) => { msg.textContent = m || ""; msg.className = bad ? "wg-err" : "wg-ok"; };
-  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, stampCount });
+  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, cutout: st.cutout, stampCount });
 
   async function draw(canvas, t, scale) {
     const a = { ...assets, bgArt: await art(t.bgArt), overlayArt: await art(t.overlayArt), fx: await loadFx(t.spec.fx), tex: t.spec.layout && t.spec.layout !== "standard" ? await loadTex() : null };
-    if (t.spec.stamps) a.stamps = stampSlugs.map((s) => stampImgs.get(s)).filter(Boolean);
+    if (t.spec.stamps) a.stamps = stampSlugs.map((s) => stampImgs.get(s)).filter(Boolean).slice(0, t.spec.layout === "cardback" ? 6 : 3);
     render(canvas, t, a, opts(), scale);
   }
+  function syncCut() { const l = node.querySelector("#wg-cut"); if (!l) return; const i = l.querySelector("input"), ok = cutOk(); i.disabled = !ok; i.checked = !!(st.cutout && ok); l.querySelector("span").textContent = cutLabel(); }
   async function refresh() {
+    syncCut();
     const my = ++ticket, t = current(); if (!t || !assets) return;
     await draw(preview, t, 1); if (my !== ticket) return;
     preview.setAttribute("aria-label", `${t.name} preview, ${SIZE_LABEL[t.size]}`);
@@ -73,7 +79,8 @@ function build(c0) {
       h("div", { class: "wg-studio-side" },
         h("div", { class: "wg-opts" },
           h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; capShow(); refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),
-          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; capShow(); refresh(); } }), "Show my WAGO number")),
+          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; capShow(); refresh(); } }), "Show my WAGO number"),
+          h("label", { class: "wg-check", id: "wg-cut" }, h("input", { type: "checkbox", checked: st.cutout && cutOk() ? true : null, disabled: cutOk() ? null : true, onchange: (e) => { st.cutout = e.target.checked; refresh(); } }), h("span", null, cutLabel()))),
         h("div", { class: "wg-row wg-acts" },
           canShareFiles && h("button", { class: "wg-btn", disabled: !!busy, onclick: share }, busy === "share" ? "Preparing\u2026" : "Share or save"),
           h("button", { class: canShareFiles ? "wg-btn wg-ghost" : "wg-btn", disabled: !!busy, onclick: download }, "Download PNG"),
@@ -143,7 +150,7 @@ function build(c0) {
     try {
       await loadFonts();
       const [all, portrait, tile] = await Promise.all([allTemplates(), loadPortrait(c.mint), loadTile()]);
-      tpls = all; assets = { portrait, tile };
+      tpls = all; assets = { portrait, tile, cutout: makeCutout(portrait) };
       if (!st.slug || !tpls.some((t) => t.slug === st.slug)) st.slug = (tpls.find((t) => t.size === st.size) || tpls[0]).slug;
       status = "ready"; await syncStamps(); paint();
     } catch (e) { status = "error"; err = e.status === 403 ? "That WAGO isn\u2019t in your wallet right now." : "Couldn\u2019t load your WAGO image right now. Try again in a moment."; paint(); }
@@ -152,7 +159,7 @@ function build(c0) {
     const d = data || stampsData; if (!d || d.error) return;
     const earned = d.stamps.filter((s) => s.earned && !s.hidden).map((s) => s.slug), feat = (d.featured || []).filter((x) => earned.includes(x));
     stampCount = earned.length;
-    stampSlugs = [...feat, ...earned.filter((x) => !feat.includes(x))].slice(0, 3);
+    stampSlugs = [...feat, ...earned.filter((x) => !feat.includes(x))].slice(0, 6);
     for (const s of stampSlugs) if (!stampImgs.has(s)) stampImgs.set(s, await loadStampImage(s));
   }
   let stampsData = null, started = false;
