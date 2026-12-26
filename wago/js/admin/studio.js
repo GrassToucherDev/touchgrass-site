@@ -1,10 +1,10 @@
 // Admin: create and edit Studio templates, with a live preview that uses the same engine holders see. No HTML from data.
 import { h } from "../dom.js";
 import { render, loadFonts, SIZES, SIZE_LABEL } from "../studio/engine.js";
-import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "../studio/templates.js";
+import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "../studio/templates.js";
 import { loadSamplePortrait, loadTile, loadImage, loadFx, loadTex } from "../studio/assets.js";
 
-const LAYOUTS = [["standard", "Framed portrait"], ["card", "Trading card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"]];
+const LAYOUTS = [["standard", "Framed portrait"], ["card", "Card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"]];
 const FX = [["glow", "Corner glow"], ["grass", "Grass and flowers (bottom)"], ["leaf", "Leafy vines"], ["sparkle", "Sparkle corners"], ["confetti", "Confetti corners"]];
 const DECOR = ["bokeh", "sun", "moon", "stars", "clouds", "hills", "grass", "confetti", "flowers", "hearts", "snow", "leaves", "sparkles"];
 const PATTERNS = ["none", "rays", "dots", "stripes", "tiles"], SHAPES = ["rounded", "circle", "arch", "square"], STATUS = ["draft", "active", "retired"];
@@ -17,7 +17,7 @@ const copySpec = (t) => JSON.parse(JSON.stringify(t.spec));
 
 export function templatesTab(S, act) {
   const list = h("div", { class: "wg-scroll" }, h("table", { class: "wg-table" }, h("thead", null, h("tr", null, ["Template", "Category", "Size", "Status", ""].map((t) => h("th", null, t)))),
-    h("tbody", null, (S.tpls || []).map((t) => h("tr", null, h("td", null, t.name), h("td", null, CATEGORY_LABEL[t.category]), h("td", null, SIZE_LABEL[t.size]), h("td", null, h("span", { class: `wg-chip s-${t.status}` }, t.status)),
+    h("tbody", null, (S.tpls || []).map((t) => h("tr", null, h("td", null, t.name), h("td", null, CATEGORY_LABEL[catOf(t)] || t.category), h("td", null, SIZE_LABEL[t.size]), h("td", null, h("span", { class: `wg-chip s-${t.status}` }, t.status)),
       h("td", null, h("button", { class: "wg-link", onclick: () => act.editTemplate({ ...t, spec: copySpec(t) }) }, "Edit")))))));
   return h("section", { class: "wg-panel" },
     h("div", { class: "wg-row", style: "justify-content:space-between" }, h("h2", { class: "wg-h2" }, "Studio templates"), h("button", { class: "wg-btn wg-btn-sm", onclick: () => act.editTemplate(blank()) }, "New template")),
@@ -64,7 +64,7 @@ function form(S, act) {
         h("div", { class: "wg-form" },
           h("div", null, ...text("tf-name", "Name", () => f.name, (v) => { f.name = v; if (f.isNew) { f.slug = slugify(v); const s = document.getElementById("tf-slug"); if (s) s.value = f.slug; } }, 60)),
           h("div", null, lbl("tf-slug", "Slug (can't change later)"), h("input", { class: "wg-in", id: "tf-slug", value: f.slug, maxlength: 40, ...(f.isNew ? { oninput: (e) => { f.slug = slugify(e.target.value); } } : { readonly: true }) })),
-          h("div", null, ...select("tf-cat", "Category", CATEGORIES, () => f.category, (v) => { f.category = v; })),
+          h("div", null, ...select("tf-cat", "Category", CATEGORIES, () => catOf(f), (v) => { f.category = v; })),
           h("div", null, ...select("tf-size", "Size", Object.keys(SIZES).map((k) => [k, `${SIZE_LABEL[k]} (${ART_HINT[k]})`]), () => f.size, (v) => { f.size = v; })),
           h("div", null, ...select("tf-status", "Status", STATUS.map((s) => [s, s]), () => f.status, (v) => { f.status = v; })),
           h("div", null, ...text("tf-title", "Title", () => sp.title, (v) => { sp.title = v; }, 40)),

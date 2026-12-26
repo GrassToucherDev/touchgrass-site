@@ -1,6 +1,7 @@
 // Studio captions: ready-to-post lines in WAGO's voice, chosen by template. Pure functions, no network.
 // Tokens: {n} = "WAGO #88", {name} = the holder's nickname, {stamps} = "3 stamps". A line only appears when its tokens can be filled.
 // House rules: playful and outdoorsy, no investment or price talk, no promises about rewards, links are added separately.
+const LEGACY = { passport_card: "card", achievement_card: "card" };
 const GENERAL = [
   "{n} is out touching grass.",
   "{n} went outside. You should too.",
@@ -68,18 +69,23 @@ const POOLS = {
     "Every unlock, a gentle nudge to touch grass. {n}.",
     "Lock screen upgrade by {n}.",
   ],
-  passport_card: [
-    "{n}, verified holder.",
-    "My WAGO Passport: {n}, ready for the next adventure.",
-    "{name}'s passport card. {n}, verified.",
-    "Passport check: {n} is on the books.",
-  ],
-  achievement_card: [
+  card: [
     "{n} earned {stamps}. Still going.",
     "Achievement unlocked for {n}. Back outside now.",
     "{name} added to the stamp book. {n} keeps collecting.",
     "Another stamp for {n}. Earned outdoors, the slow way.",
     "{n} and the stamp book: {stamps} and counting.",
+    "{n}, verified holder.",
+    "My WAGO Passport: {n}, ready for the next adventure.",
+    "{name}'s passport card. {n}, verified.",
+    "Passport check: {n} is on the books.",
+  ],
+  poster: [
+    "Coming to a park near you: {n}.",
+    "{n}. Rated O for Outdoors.",
+    "Now showing: {n} touches grass.",
+    "Critics agree: {n} should go outside more. {n} agrees.",
+    "This summer, one WAGO goes outside. {n}.",
   ],
   community_event: [
     "{n} is showing up. Come touch grass with us.",
@@ -98,7 +104,7 @@ const SLUG_POOLS = {
   "post-meadow": ["Greetings from the meadow. Wish you were here. {n}.", "Postcard from {n}: all green, no signal."],
 };
 const LAYOUT_POOLS = {
-  card: ["{n} as a trading card. Founding energy, outdoor energy.", "Pulled {n} out of the binder. Holo shine and all.", "{name}'s card. {n}, edition and stamps on display."],
+  card: ["{n} as a card. Founding energy, outdoor energy.", "Pulled {n} out of the binder. Holo shine and all.", "{name}'s card. {n}, edition and stamps on display."],
   polaroid: ["Polaroid of {n}, taken outside, obviously.", "Instant photo. Instant fresh air. {n}.", "{n}, caught mid-walk."],
   postcard: ["Postcard from {n}. Wish you were here.", "Mail from the meadow. Love, {n}."],
   poster: ["Coming to a park near you: {n}.", "{n}. Rated O for Outdoors.", "Now showing: {n} touches grass."],
@@ -113,7 +119,7 @@ const usable = (line, c) => !(line.includes("{name}") && !c.name) && !(line.incl
 export function options(tpl, ctx) {
   const c = { number: ctx.number, name: ctx.name || "", stampCount: ctx.stampCount || 0 };
   const lay = tpl.spec && tpl.spec.layout && tpl.spec.layout !== "standard" ? tpl.spec.layout : null;
-  const raw = [...(SLUG_POOLS[tpl.slug] || []), ...(POOLS[tpl.category] || []), ...(lay ? LAYOUT_POOLS[lay] || [] : []), ...GENERAL];
+  const raw = [...(SLUG_POOLS[tpl.slug] || []), ...(POOLS[LEGACY[tpl.category] || tpl.category] || []), ...(lay ? LAYOUT_POOLS[lay] || [] : []), ...GENERAL];
   const seen = new Set(), out = [];
   for (const l of raw) { if (!usable(l, c)) continue; const t = fill(l, c); if (t && !seen.has(t)) { seen.add(t); out.push(t); } }
   return out;

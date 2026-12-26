@@ -6,7 +6,7 @@ const tpl = (slug, category, layout) => ({ slug, category, spec: layout ? { layo
 
 test("captions: every template category and the layouts have several options", async () => {
   const C = await load();
-  for (const cat of ["good_morning", "good_night", "touch_grass_tuesday", "weekend", "motivational", "seasonal", "reaction", "profile_banner", "mobile_wallpaper", "passport_card", "achievement_card", "community_event"])
+  for (const cat of ["good_morning", "good_night", "touch_grass_tuesday", "weekend", "motivational", "seasonal", "reaction", "profile_banner", "mobile_wallpaper", "card", "poster", "passport_card", "achievement_card", "community_event"])
     assert.ok(C.options(tpl("x", cat), { number: 7, name: "Sunny", stampCount: 2 }).length >= 5, cat);
   assert.ok(C.options(tpl("card-holo", "achievement_card", "card"), { number: 7 })[0].includes("WAGO #7"));
 });
@@ -43,4 +43,12 @@ test("captions: hashtags are optional, never doubled, and the X length check cou
   assert.ok(C.fits("a".repeat(250)) && !C.fits("a".repeat(260)));
   const longest = Math.max(...Object.values(C._pools.POOLS).flat().map((l) => l.length));
   assert.ok(C.fits(C.compose("x".repeat(longest + 12), true)));
+});
+
+test("categories: every built-in template sits in a listed content type, and the server accepts them all", async () => {
+  const T = await import("../wago/js/studio/templates.js"), S = require("../lib/wago/studio");
+  const keys = T.CATEGORIES.map(([k]) => k);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const t of T.BUILTIN) { assert.ok(keys.includes(T.catOf(t)), `${t.slug}: ${t.category}`); assert.doesNotThrow(() => S.validateTemplate({ slug: t.slug, name: t.name, category: t.category, size: t.size, status: "active", spec: { ...t.spec, titleColor: t.spec.titleColor, subColor: t.spec.subColor, frame: t.spec.frame } }), t.slug); }
+  assert.equal(T.catOf({ category: "passport_card" }), "card"); assert.equal(T.catOf({ category: "achievement_card" }), "card"); assert.equal(T.catOf({ category: "weekend" }), "weekend");
 });
