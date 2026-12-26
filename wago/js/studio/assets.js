@@ -23,3 +23,19 @@ export async function loadSamplePortrait() {
   for (const i of imgs) g.drawImage(i, 0, 0, 840, 840);
   return c;
 }
+
+// The built-in overlay art (grass, vines, sparkles, confetti, glow). Loaded once, shared by every template.
+const fxCache = new Map();
+export async function loadFx(names) {
+  const out = {};
+  await Promise.all((names || []).map(async (n) => { if (!/^[a-z]+$/.test(n)) return; if (!fxCache.has(n)) fxCache.set(n, loadImage(`/wago/studio/fx/${n}.webp`).catch(() => null)); out[n] = await fxCache.get(n); }));
+  return out;
+}
+
+// Paper, foil and stamp-frame textures used by the card, polaroid and postcard layouts.
+const texCache = new Map();
+export async function loadTex() {
+  const out = {};
+  await Promise.all(["foil", "paper-cream", "paper-white", "stamp-green", "stamp-orange"].map(async (n) => { if (!texCache.has(n)) texCache.set(n, loadImage(`/wago/studio/tex/${n}.webp`).catch(() => null)); out[n] = await texCache.get(n); }));
+  return out;
+}

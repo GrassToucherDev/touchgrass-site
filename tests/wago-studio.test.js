@@ -105,3 +105,17 @@ test("every built-in template is valid for the server, so copying one in the adm
   for (const cat of T.CATEGORIES) assert.ok(BUILTIN.some((t) => t.category === cat), `a template for ${cat}`);
   assert.ok(["square", "banner", "story"].every((s) => BUILTIN.some((t) => t.size === s)));
 });
+
+test("layouts: a template may pick a known layout, and unknown ones are refused", () => {
+  const base = { slug: "card-test", name: "Card", category: "achievement_card", size: "square", status: "draft", spec: { bg: { from: "#112233", to: "#223344" }, decor: ["bokeh"], layout: "card" } };
+  assert.equal(T.validateTemplate(base).spec.layout, "card");
+  assert.equal(T.validateTemplate({ ...base, spec: { ...base.spec, layout: undefined } }).spec.layout, "standard");
+  assert.throws(() => T.validateTemplate({ ...base, spec: { ...base.spec, layout: "evil" } }), /Unknown layout/);
+});
+
+test("overlay art: only the built-in set is accepted", () => {
+  const base = { slug: "fx-test", name: "Fx", category: "weekend", size: "square", status: "draft", spec: { bg: { from: "#112233", to: "#223344" }, fx: ["grass", "grass", "leaf"] } };
+  assert.deepEqual(T.validateTemplate(base).spec.fx, ["grass", "leaf"]);
+  assert.deepEqual(T.validateTemplate({ ...base, spec: { ...base.spec, fx: undefined } }).spec.fx, []);
+  assert.throws(() => T.validateTemplate({ ...base, spec: { ...base.spec, fx: ["../x"] } }), /Unknown overlay art/);
+});

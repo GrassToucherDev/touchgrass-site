@@ -2,9 +2,11 @@
 import { h } from "../dom.js";
 import { render, loadFonts, SIZES, SIZE_LABEL } from "../studio/engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "../studio/templates.js";
-import { loadSamplePortrait, loadTile, loadImage } from "../studio/assets.js";
+import { loadSamplePortrait, loadTile, loadImage, loadFx, loadTex } from "../studio/assets.js";
 
-const DECOR = ["sun", "moon", "stars", "clouds", "hills", "grass", "confetti", "flowers", "hearts", "snow", "leaves", "sparkles"];
+const LAYOUTS = [["standard", "Framed portrait"], ["card", "Trading card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"]];
+const FX = [["glow", "Corner glow"], ["grass", "Grass and flowers (bottom)"], ["leaf", "Leafy vines"], ["sparkle", "Sparkle corners"], ["confetti", "Confetti corners"]];
+const DECOR = ["bokeh", "sun", "moon", "stars", "clouds", "hills", "grass", "confetti", "flowers", "hearts", "snow", "leaves", "sparkles"];
 const PATTERNS = ["none", "rays", "dots", "stripes", "tiles"], SHAPES = ["rounded", "circle", "arch", "square"], STATUS = ["draft", "active", "retired"];
 const ART_LIMIT = 400 * 1024, ART_HINT = { square: "1080 x 1080", banner: "1500 x 500", story: "1080 x 1920" };
 let base = null;
@@ -30,7 +32,7 @@ function form(S, act) {
   let ticket = 0;
   const preview = async () => {
     const my = ++ticket; try {
-      const a = { ...(await baseAssets()), bgArt: await imgOf(f.bgArt), overlayArt: await imgOf(f.overlayArt) };
+      const a = { ...(await baseAssets()), bgArt: await imgOf(f.bgArt), overlayArt: await imgOf(f.overlayArt), fx: await loadFx(sp.fx), tex: sp.layout && sp.layout !== "standard" ? await loadTex() : null };
       if (my !== ticket) return; render(canvas, { size: f.size, spec: sp }, a, { nickname: "Sunny", number: 7, showName: true, showNumber: true }, 1);
       note.textContent = `Preview with a sample WAGO. Export size ${ART_HINT[f.size]} px.`;
     } catch { note.textContent = "Couldn\u2019t draw the preview."; }
@@ -67,6 +69,8 @@ function form(S, act) {
           h("div", null, ...select("tf-status", "Status", STATUS.map((s) => [s, s]), () => f.status, (v) => { f.status = v; })),
           h("div", null, ...text("tf-title", "Title", () => sp.title, (v) => { sp.title = v; }, 40)),
           h("div", null, ...text("tf-sub", "Subtitle", () => sp.subtitle, (v) => { sp.subtitle = v; }, 60)),
+          h("div", null, ...select("tf-layout", "Layout", LAYOUTS, () => sp.layout || "standard", (v) => { sp.layout = v; })),
+          h("div", null, ...select("tf-accent", "Postcard stamp color", [["green", "Green"], ["orange", "Orange"]], () => sp.accent || "green", (v) => { sp.accent = v; })),
           h("div", null, ...select("tf-ts", "Title style", [["plain", "Plain"], ["bubble", "Speech bubble"]], () => sp.titleStyle, (v) => { sp.titleStyle = v; })),
           h("div", null, ...color("tf-tc", "Title color", () => sp.titleColor, (v) => { sp.titleColor = v; })), h("div", null, ...color("tf-sc", "Subtitle color", () => sp.subColor, (v) => { sp.subColor = v; })),
           h("div", null, ...color("tf-b1", "Background color 1", () => bg.from, (v) => { bg.from = v; })), h("div", null, ...color("tf-b2", "Background color 2", () => bg.to, (v) => { bg.to = v; })),
@@ -76,6 +80,8 @@ function form(S, act) {
           h("div", null, ...color("tf-frame", "Portrait frame color", () => sp.frame, (v) => { sp.frame = v; }))),
         h("p", { class: "wg-lbl" }, "Decorations (up to 8)"),
         h("div", { class: "wg-row" }, DECOR.map((d) => h("label", { class: "wg-check", style: "margin-top:4px" }, h("input", { type: "checkbox", ...(sp.decor.includes(d) ? { checked: true } : {}), onchange: (e) => { sp.decor = e.target.checked ? [...sp.decor, d] : sp.decor.filter((x) => x !== d); preview(); } }), d))),
+        h("p", { class: "wg-lbl" }, "Overlay art (the built-in set)"),
+        h("div", { class: "wg-row" }, FX.map(([k, l]) => h("label", { class: "wg-check", style: "margin-top:4px" }, h("input", { type: "checkbox", ...((sp.fx || []).includes(k) ? { checked: true } : {}), onchange: (e) => { sp.fx = e.target.checked ? [...(sp.fx || []), k] : (sp.fx || []).filter((x) => x !== k); preview(); } }), l))),
         h("label", { class: "wg-check" }, h("input", { type: "checkbox", ...(sp.stamps ? { checked: true } : {}), onchange: (e) => { sp.stamps = e.target.checked; preview(); } }), "Show the holder's featured stamps"),
         h("div", { class: "wg-form" }, h("div", null, ...upload("bgArt", `Background art (${ART_HINT[f.size]}, optional)`)), h("div", null, ...upload("overlayArt", `Overlay art on top (transparent PNG, optional)`))),
         h("p", { class: "wg-fine" }, "Art is PNG, WebP or JPEG up to 400 KB. The Touch Grass mark is always added on top and can't be covered or removed."),

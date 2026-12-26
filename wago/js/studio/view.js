@@ -4,7 +4,7 @@ import { h } from "../dom.js";
 import { getBlob, api } from "../api.js";
 import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL } from "./templates.js";
-import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates } from "./assets.js";
+import { bindAuth, loadPortrait, loadTile, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
 
 bindAuth(getBlob);
 let customP = null;
@@ -24,7 +24,7 @@ export const resetStudio = () => cache.clear();
 function build(c0) {
   let c = c0, stampSlugs = [], tpls = [], assets = null, status = "loading", err = "", busy = "";
   const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true };
-  let ticket = 0, stampImgs = new Map();
+  let ticket = 0, stampImgs = new Map(), stampCount;
 
   const node = h("section", { class: "wg-panel wg-studio", "aria-label": "WAGO Studio" });
   const preview = h("canvas", { class: "wg-prev", role: "img" });
@@ -37,10 +37,10 @@ function build(c0) {
   const current = () => tpls.find((t) => t.slug === st.slug);
   const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || t.category === st.cat));
   const say = (m, bad) => { msg.textContent = m || ""; msg.className = bad ? "wg-err" : "wg-ok"; };
-  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber });
+  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, stampCount });
 
   async function draw(canvas, t, scale) {
-    const a = { ...assets, bgArt: await art(t.bgArt), overlayArt: await art(t.overlayArt) };
+    const a = { ...assets, bgArt: await art(t.bgArt), overlayArt: await art(t.overlayArt), fx: await loadFx(t.spec.fx), tex: t.spec.layout && t.spec.layout !== "standard" ? await loadTex() : null };
     if (t.spec.stamps) a.stamps = stampSlugs.map((s) => stampImgs.get(s)).filter(Boolean);
     render(canvas, t, a, opts(), scale);
   }
@@ -82,6 +82,8 @@ function build(c0) {
 
   // Tells the server a real image was made (earns First Share once). Never blocks or breaks the download.
   function noteExport() { api.studioExport(c.mint).then((r) => { if (r && r.awarded) window.dispatchEvent(new CustomEvent("wago:stamp-earned", { detail: { mint: c.mint } })); }).catch(() => {}); }
+  const CAPTIONS = { good_morning: "GM from WAGO #N. Time to touch grass.", good_night: "Goodnight from WAGO #N. Touch grass tomorrow.", touch_grass_tuesday: "Touch Grass Tuesday with WAGO #N.", weekend: "WAGO #N is off the clock. Phones down, grass up.", motivational: "WAGO #N says: keep growing.", seasonal: "Season check-in from WAGO #N.", reaction: "WAGO #N, reacting.", profile_banner: "New banner, courtesy of WAGO #N.", mobile_wallpaper: "WAGO #N on my lock screen.", passport_card: "WAGO #N, verified holder.", achievement_card: "WAGO #N earned a few stamps.", community_event: "WAGO #N is showing up. Come touch grass with us." };
+  const caption = () => (CAPTIONS[(current() || {}).category] || "WAGO #N is out touching grass.").replace("#N", `#${c.number}`);
   const fileName = () => `wago-${c.number}-${st.slug}.png`;
   async function blobNow() { const t = current(); await draw(preview, t, 1); return toBlob(preview); }
   async function download() {
@@ -94,13 +96,13 @@ function build(c0) {
   async function share() {
     busy = "share"; paint(); try {
       const blob = await blobNow(), file = new File([blob], fileName(), { type: "image/png" });
-      await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: `WAGO #${c.number} is out touching grass.`, url: `${location.origin}/wago/${c.number}` }); say(""); noteExport();
+      await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: caption(), url: `${location.origin}/wago/${c.number}` }); say(""); noteExport();
     } catch (e) { if (e && e.name !== "AbortError") say("Couldn\u2019t open the share sheet. Try Download instead.", true); }
     busy = ""; paint();
   }
   async function shareX() {
     // Open the composer first (must happen inside the tap), then put the image on the clipboard so it can be pasted in.
-    const text = `WAGO #${c.number} is out touching grass.`;
+    const text = caption();
     window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(`${location.origin}/wago/${c.number}`)}`, "_blank", "noopener");
     try {
       const t = current(); await draw(preview, t, 1);
@@ -121,6 +123,7 @@ function build(c0) {
   async function syncStamps(data) {
     const d = data || stampsData; if (!d || d.error) return;
     const earned = d.stamps.filter((s) => s.earned && !s.hidden).map((s) => s.slug), feat = (d.featured || []).filter((x) => earned.includes(x));
+    stampCount = earned.length;
     stampSlugs = [...feat, ...earned.filter((x) => !feat.includes(x))].slice(0, 3);
     for (const s of stampSlugs) if (!stampImgs.has(s)) stampImgs.set(s, await loadStampImage(s));
   }
