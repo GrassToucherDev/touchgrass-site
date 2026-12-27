@@ -105,3 +105,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
   .wg-studio-grid{gap:10px}
 }
 @media (max-width:760px){.wg-studio-grid{grid-template-columns:minmax(0,1fr)}.wg-studio-grid>*,.wg-studio-side{min-width:0}.wg-seg{max-width:100%}}
+/* Studio steps */
+.wg-tabs{display:flex;gap:6px;margin:0 0 12px;padding:4px;border-radius:999px;background:rgba(18,64,42,.09)}
+.wg-tabb{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--forest);border-radius:999px;padding:8px 6px;font:800 13px Nunito,sans-serif;cursor:pointer;min-height:40px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.wg-tabb b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:rgba(18,64,42,.15);font-size:11px}
+.wg-tabb[aria-selected=true]{background:var(--forest);color:var(--cream)}.wg-tabb[aria-selected=true] b{background:var(--orange);color:var(--ink)}
+.wg-tabb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.wg-pane[hidden]{display:none}.wg-pane .wg-seg:first-child{margin-top:0}
+@media (max-width:760px){.wg-acts{display:none}.wg-tabb{font-size:12px;padding:8px 4px}.wg-pane .wg-cap{margin-top:4px}}
