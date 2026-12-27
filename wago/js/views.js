@@ -41,7 +41,7 @@ export function dashboard(state, act) {
   const sel = state.characters.find((c) => c.mint === state.selected) || state.characters[0], tab = TABS.some(([k]) => k === state.tab) ? state.tab : "studio";
   const sd = state.stamps[sel.mint], fresh = sd && sd.fresh ? sd.fresh.size : 0;
   return h("div", null,
-    h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "My WAGOs"), h("button", { class: "wg-link", onclick: act.signOut }, "Disconnect")),
+    h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "My WAGOs"), h("div", { class: "wg-hlinks" }, h("a", { class: "wg-link", href: "/passport/" }, "My full collection"), h("button", { class: "wg-link", onclick: act.signOut }, "Disconnect"))),
     state.characters.length > 1 && h("ul", { class: "wg-grid", "aria-label": "Your WAGOs" }, state.characters.map((c) =>
       h("li", null, h("button", { class: "wg-tile", "aria-pressed": c.mint === sel.mint ? "true" : "false", onclick: () => act.select(c.mint) },
         h("img", { src: c.image, alt: `WAGO #${c.number}`, loading: "lazy", width: "160", height: "160" }),

@@ -113,3 +113,4 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wg-tabb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .wg-pane[hidden]{display:none}.wg-pane .wg-seg:first-child{margin-top:0}
 @media (max-width:760px){.wg-acts{display:none}.wg-tabb{font-size:12px;padding:8px 4px}.wg-pane .wg-cap{margin-top:4px}}
+.wg-hlinks{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.wg-hlinks a.wg-link{display:inline-block}

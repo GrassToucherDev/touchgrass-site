@@ -253,3 +253,4 @@ body:after{content:none}
   .pp-dock{background:linear-gradient(180deg,rgba(18,64,42,0),rgba(18,64,42,.97) 40%)}
   .pp-calm .pp-art{box-shadow:0 0 0 6px var(--cream),0 16px 32px rgba(0,0,0,.4)}
 }
+.pp-xlink{margin-top:4px}.pp-xlink a{color:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px}.pp-xlink a:focus-visible{outline:3px solid var(--orange,#ec7b1f);outline-offset:3px}
