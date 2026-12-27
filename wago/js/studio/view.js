@@ -25,7 +25,11 @@ export const resetStudio = () => cache.clear();
 
 function build(c0) {
   let c = c0, stampSlugs = [], tpls = [], assets = null, status = "loading", err = "", busy = "";
-  const st = { size: "square", cat: "all", slug: null, showName: true, showNumber: true, cutout: false, capIdx: 0, capText: "", capDirty: false, tags: true };
+  const st = { size: "square", cat: "all", slug: null, tab: "look", showName: true, showNumber: true, cutout: false, capIdx: 0, capText: "", capDirty: false, tags: true };
+  // Remember the last look between visits (per browser only; wrapped because storage can be blocked).
+  const KEEP = "wago-studio-v1";
+  try { const k = JSON.parse(localStorage.getItem(KEEP) || "null"); if (k) { if (SIZES[k.size]) st.size = k.size; if (typeof k.cat === "string") st.cat = k.cat; if (typeof k.slug === "string") st.slug = k.slug; for (const f of ["showName", "showNumber", "cutout", "tags"]) if (typeof k[f] === "boolean") st[f] = k[f]; } } catch {}
+  const keep = () => { try { localStorage.setItem(KEEP, JSON.stringify({ size: st.size, cat: st.cat, slug: st.slug, showName: st.showName, showNumber: st.showNumber, cutout: st.cutout, tags: st.tags })); } catch {} };
   let ticket = 0, stampImgs = new Map(), stampCount;
 
   const node = h("section", { class: "wg-panel wg-studio", "aria-label": "WAGO Studio" });
@@ -69,7 +73,7 @@ function build(c0) {
       h("div", { class: "wg-seg", role: "group", "aria-label": "Category" }, [h("button", { class: "wg-segb", "aria-pressed": String(st.cat === "all"), onclick: () => pick({ cat: "all" }) }, "All"), ...cats.map(([k, l]) => h("button", { class: "wg-segb", "aria-pressed": String(st.cat === k), onclick: () => pick({ cat: k }) }, l))]));
     const list = visible();
     gridBox.replaceChildren(h("ul", { class: `wg-tpls s-${st.size}`, "aria-label": "Templates" }, list.map((t) => h("li", null,
-      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[catOf(t)] || ""}`, onclick: () => { st.slug = t.slug; say(""); mark(); capReset(); refresh(); } },
+      h("button", { class: "wg-tpl", "aria-pressed": String(t.slug === st.slug), "aria-label": `${t.name}, ${CATEGORY_LABEL[catOf(t)] || ""}`, onclick: () => { st.slug = t.slug; keep(); say(""); mark(); capReset(); refresh(); } },
         h("canvas", { "data-slug": t.slug, "aria-hidden": "true" }), h("span", null, t.name))))));
     node.append(h("div", { class: "wg-studio-grid" },
       h("div", { class: "wg-studio-prev" }, preview, hint,
@@ -77,28 +81,36 @@ function build(c0) {
           h("button", { class: "wg-btn wg-btn-sm", disabled: !!busy, onclick: canShareFiles ? share : download }, canShareFiles ? (busy === "share" ? "Preparing\u2026" : "Share or save") : "Download PNG"),
           h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: !!busy, onclick: shareX }, "Share to X"))),
       h("div", { class: "wg-studio-side" },
-        h("div", { class: "wg-opts" },
-          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; capShow(); refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one above)"),
-          h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; capShow(); refresh(); } }), "Show my WAGO number"),
-          h("label", { class: "wg-check", id: "wg-cut" }, h("input", { type: "checkbox", checked: st.cutout && cutOk() ? true : null, disabled: cutOk() ? null : true, onchange: (e) => { st.cutout = e.target.checked; refresh(); } }), h("span", null, cutLabel()))),
+        h("div", { class: "wg-tabs", role: "tablist", "aria-label": "Studio steps" }, STEPS.map(([k, l, n]) => h("button", { class: "wg-tabb", role: "tab", id: `wg-st-${k}`, "aria-controls": `wg-sp-${k}`, "aria-selected": String(st.tab === k), tabindex: st.tab === k ? "0" : "-1", onclick: () => setTab(k), onkeydown: (e) => tabKey(e, k) }, h("b", null, n), l))),
+        h("div", { class: "wg-pane", role: "tabpanel", id: "wg-sp-look", "aria-labelledby": "wg-st-look", hidden: st.tab !== "look" ? true : null }, filters, gridBox),
+        h("div", { class: "wg-pane", role: "tabpanel", id: "wg-sp-details", "aria-labelledby": "wg-st-details", hidden: st.tab !== "details" ? true : null },
+          h("div", { class: "wg-opts" },
+            h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showName && !!nick() ? true : null, disabled: !nick() ? true : null, onchange: (e) => { st.showName = e.target.checked; keep(); capShow(); refresh(); } }), nick() ? "Show my nickname" : "Show my nickname (set one on your Profile tab)"),
+            h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.showNumber ? true : null, onchange: (e) => { st.showNumber = e.target.checked; keep(); capShow(); refresh(); } }), "Show my WAGO number"),
+            h("label", { class: "wg-check", id: "wg-cut" }, h("input", { type: "checkbox", checked: st.cutout && cutOk() ? true : null, disabled: cutOk() ? null : true, onchange: (e) => { st.cutout = e.target.checked; keep(); refresh(); } }), h("span", null, cutLabel()))),
+          h("p", { class: "wg-fine" }, "These apply to whichever template is selected.")),
+        h("div", { class: "wg-pane", role: "tabpanel", id: "wg-sp-caption", "aria-labelledby": "wg-st-caption", hidden: st.tab !== "caption" ? true : null },
+          h("div", { class: "wg-cap" },
+            h("label", { class: "wg-lbl", for: "wg-cap-t" }, "Caption"),
+            capArea = h("textarea", { class: "wg-in", id: "wg-cap-t", rows: "3", maxlength: "240", oninput: (e) => { st.capText = e.target.value; st.capDirty = true; capShow(); } }),
+            h("div", { class: "wg-row" },
+              h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => { st.capDirty = false; st.capIdx += 1; capShow(); } }, "Another idea"),
+              h("button", { class: "wg-btn wg-btn-sm", onclick: copyCaption }, "Copy caption"),
+              h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.tags ? true : null, onchange: (e) => { st.tags = e.target.checked; keep(); capShow(); } }), "Add hashtags")),
+            capCount = h("p", { class: "wg-fine" }), h("p", { class: "wg-fine" }, "Written to be posted as is. Change anything you like."))),
         h("div", { class: "wg-row wg-acts" },
           canShareFiles && h("button", { class: "wg-btn", disabled: !!busy, onclick: share }, busy === "share" ? "Preparing\u2026" : "Share or save"),
           h("button", { class: canShareFiles ? "wg-btn wg-ghost" : "wg-btn", disabled: !!busy, onclick: download }, "Download PNG"),
           h("button", { class: "wg-btn wg-ghost", disabled: !!busy, onclick: shareX }, "Share to X")),
-        h("div", { class: "wg-cap" },
-          h("label", { class: "wg-lbl", for: "wg-cap-t" }, "Caption"),
-          capArea = h("textarea", { class: "wg-in", id: "wg-cap-t", rows: "3", maxlength: "240", oninput: (e) => { st.capText = e.target.value; st.capDirty = true; capShow(); } }),
-          h("div", { class: "wg-row" },
-            h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => { st.capDirty = false; st.capIdx += 1; capShow(); } }, "Another idea"),
-            h("button", { class: "wg-btn wg-btn-sm", onclick: copyCaption }, "Copy caption"),
-            h("label", { class: "wg-check" }, h("input", { type: "checkbox", checked: st.tags ? true : null, onchange: (e) => { st.tags = e.target.checked; capShow(); } }), "Add hashtags")),
-          capCount = h("p", { class: "wg-fine" }), h("p", { class: "wg-fine" }, "Written to be posted as is. Change anything you like.")),
-        msg, filters, gridBox)));
+        msg)));
     capShow();
     refresh();
   }
+  const STEPS = [["look", "Pick a look", "1"], ["details", "Details", "2"], ["caption", "Caption", "3"]];
+  function setTab(k) { st.tab = k; for (const [id] of STEPS) { const t = node.querySelector(`#wg-st-${id}`), p = node.querySelector(`#wg-sp-${id}`); if (t) { t.setAttribute("aria-selected", String(id === k)); t.tabIndex = id === k ? 0 : -1; } if (p) p.hidden = id !== k; } capShow(); }
+  function tabKey(e, k) { const i = STEPS.findIndex((x) => x[0] === k), d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; e.preventDefault(); const n = STEPS[(i + d + STEPS.length) % STEPS.length][0]; setTab(n); node.querySelector(`#wg-st-${n}`).focus(); }
   const mark = () => gridBox.querySelectorAll(".wg-tpl").forEach((b) => b.setAttribute("aria-pressed", String(b.querySelector("canvas").dataset.slug === st.slug)));
-  function pick(p) { Object.assign(st, p); const v = visible(); if (!v.some((t) => t.slug === st.slug)) { st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; st.capIdx = 0; st.capDirty = false; } paint(); }
+  function pick(p) { Object.assign(st, p); keep(); const v = visible(); if (!v.some((t) => t.slug === st.slug)) { st.slug = (v[0] || tpls.find((t) => t.size === st.size) || {}).slug; st.capIdx = 0; st.capDirty = false; } paint(); }
 
   // Tells the server a real image was made (earns First Share once). Never blocks or breaks the download.
   function noteExport() { api.studioExport(c.mint).then((r) => { if (r && r.awarded) window.dispatchEvent(new CustomEvent("wago:stamp-earned", { detail: { mint: c.mint } })); }).catch(() => {}); }
