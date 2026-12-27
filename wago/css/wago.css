@@ -114,3 +114,5 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wg-pane[hidden]{display:none}.wg-pane .wg-seg:first-child{margin-top:0}
 @media (max-width:760px){.wg-acts{display:none}.wg-tabb{font-size:12px;padding:8px 4px}.wg-pane .wg-cap{margin-top:4px}}
 .wg-hlinks{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.wg-hlinks a.wg-link{display:inline-block}
+.wg-top .wg-brand{display:inline-flex;align-items:center;gap:8px}.wg-mark{width:26px;height:26px;display:block;flex:none}
+.wg-top .wg-brand,.wg-top nav a{white-space:nowrap}@media (max-width:440px){.wg-top .wg-mark{display:none}.wg-top nav{gap:14px}}

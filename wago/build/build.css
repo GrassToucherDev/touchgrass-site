@@ -96,3 +96,7 @@ html:not(.js) .bw-copy,.bw.is-static .bw-copy{position:static;opacity:1;transfor
 
 /* Logo watermark: tiled outlines on the background of builder output (also drawn into downloads) */
 .bw-mark{position:absolute;inset:0;pointer-events:none;opacity:.42;background:url(layers/watermark.webp) 0 0/40.7% auto repeat}
+.bw-logo{display:block;width:clamp(120px,24vw,190px);height:auto;margin:0 auto 14px;rotate:-4deg;filter:drop-shadow(0 10px 16px rgba(16,48,31,.28))}
+@keyframes bw-logo-bob{50%{translate:0 -7px}}
+@media (prefers-reduced-motion:no-preference){.bw-logo{animation:bw-logo-bob 3.6s ease-in-out infinite}}
+.bw-brand,.wg-brand{display:inline-flex;align-items:center;gap:8px}.wg-mark{width:26px;height:26px;display:block;flex:none}
