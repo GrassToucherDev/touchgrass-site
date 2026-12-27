@@ -103,13 +103,19 @@ export function cardback(g, c) {
   rrect(g, ix, iy, iw, ih, R * 0.7); g.fillStyle = "#0a0c0b"; g.fill();
   if (a.tile) { g.save(); g.clip(); g.globalAlpha = 0.34; const tw = iw * 0.5, th = tw * (a.tile.height / a.tile.width); for (let ty = iy - th * 0.3; ty < iy + ih; ty += th) for (let tx = ix - tw * 0.2; tx < ix + iw; tx += tw) g.drawImage(a.tile, tx, ty, tw, th); g.restore(); }
   rrect(g, ix, iy, iw, ih, R * 0.7); g.lineWidth = lw * 0.6; g.strokeStyle = INK; g.stroke();
-  // series badge
+  // collection logo (falls back to the cream badge if the picture is missing)
   const bx = 0, by = iy + ih * 0.3, br = iw * 0.27;
-  g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
-  g.beginPath(); g.arc(bx, by, br * 0.86, 0, Math.PI * 2); g.setLineDash([br * 0.09, br * 0.07]); g.lineWidth = lw * 0.55; g.strokeStyle = "#2f7d3a"; g.stroke(); g.setLineDash([]);
-  g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#12402a";
-  const f1 = fitW(g, "WAGO", disp, br * 0.62, br * 1.5); g.font = disp(f1); g.fillText("WAGO", bx, by - br * 0.2);
-  const f2 = fitW(g, "ORIGINS", disp, br * 0.36, br * 1.5); g.font = disp(f2); g.fillStyle = ORANGE; g.fillText("ORIGINS", bx, by + br * 0.28);
+  if (a.logo) {
+    const lh = br * 2.15, lw2 = lh * (a.logo.width / a.logo.height);
+    g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = br * 0.12 * k; g.shadowOffsetY = br * 0.05 * k; g.drawImage(a.logo, bx - lw2 / 2, by - lh / 2, lw2, lh); g.restore();
+  } else {
+    g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
+    g.beginPath(); g.arc(bx, by, br * 0.86, 0, Math.PI * 2); g.setLineDash([br * 0.09, br * 0.07]); g.lineWidth = lw * 0.55; g.strokeStyle = "#2f7d3a"; g.stroke(); g.setLineDash([]);
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#12402a";
+    const f1 = fitW(g, "WAGO", disp, br * 0.62, br * 1.5); g.font = disp(f1); g.fillText("WAGO", bx, by - br * 0.2);
+    const f2 = fitW(g, "ORIGINS", disp, br * 0.36, br * 1.5); g.font = disp(f2); g.fillStyle = ORANGE; g.fillText("ORIGINS", bx, by + br * 0.28);
+  }
+  g.textAlign = "center"; g.textBaseline = "middle";
   // edition + name
   const ey = by + br + ih * 0.075, ed = o.showNumber && o.number ? `#${o.number} of 999` : "WAGO ORIGINS", es = fitW(g, ed, disp, iw * 0.075, iw * 0.84);
   g.font = disp(es); g.fillStyle = CREAM; g.fillText(ed, 0, ey);

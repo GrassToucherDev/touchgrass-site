@@ -12,6 +12,7 @@ export async function loadPortrait(mint) {
   try { return await loadImage(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 30000); }
 }
 export const loadTile = () => loadImage("/wago/build/layers/watermark.webp").catch(() => null);
+export const loadLogo = () => loadImage("/wago/studio/logo.webp").catch(() => null);
 export const loadStampImage = (slug) => loadImage(`/wago/stamps/${encodeURIComponent(slug)}.webp`).catch(() => null);
 export const customTemplates = () => call("templates", "GET").then((d) => d.templates).catch(() => []);
 

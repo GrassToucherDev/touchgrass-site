@@ -2,7 +2,7 @@
 import { h } from "../dom.js";
 import { render, loadFonts, SIZES, SIZE_LABEL } from "../studio/engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "../studio/templates.js";
-import { loadSamplePortrait, loadTile, loadImage, loadFx, loadTex } from "../studio/assets.js";
+import { loadSamplePortrait, loadTile, loadLogo, loadImage, loadFx, loadTex } from "../studio/assets.js";
 
 const LAYOUTS = [["standard", "Framed portrait"], ["card", "Card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"]];
 const FX = [["glow", "Corner glow"], ["grass", "Grass and flowers (bottom)"], ["leaf", "Leafy vines"], ["sparkle", "Sparkle corners"], ["confetti", "Confetti corners"]];
@@ -10,7 +10,7 @@ const DECOR = ["bokeh", "sun", "moon", "stars", "clouds", "hills", "grass", "con
 const PATTERNS = ["none", "rays", "dots", "stripes", "tiles"], SHAPES = ["rounded", "circle", "arch", "square"], STATUS = ["draft", "active", "retired"];
 const ART_LIMIT = 400 * 1024, ART_HINT = { square: "1080 x 1080", banner: "1500 x 500", story: "1080 x 1920" };
 let base = null;
-const baseAssets = () => (base = base || Promise.all([loadFonts(), loadSamplePortrait(), loadTile()]).then(([, portrait, tile]) => ({ portrait, tile })));
+const baseAssets = () => (base = base || Promise.all([loadFonts(), loadSamplePortrait(), loadTile(), loadLogo()]).then(([, portrait, tile, logo]) => ({ portrait, tile, logo })));
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
 const blank = () => ({ slug: "", name: "", category: "good_morning", size: "square", status: "draft", sortOrder: 0, spec: { bg: { from: "#ffd9a0", to: "#f9a65a", angle: 180, pattern: "none", patternColor: "#ffffff" }, decor: [], shape: "rounded", titleStyle: "plain", title: "", titleColor: "#fbf1cf", subtitle: "", subColor: "#fbf1cf", frame: "#10301f", stamps: false }, bgArt: undefined, overlayArt: undefined, isNew: true });
 const copySpec = (t) => JSON.parse(JSON.stringify(t.spec));
