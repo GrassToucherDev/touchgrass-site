@@ -23,3 +23,8 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wp-nav a{color:var(--cream);text-decoration:none}.wp-nav a:first-child{font:400 18px var(--display)}.wp-nav+.wp{padding-top:14px}
 .wp-share{border:2px solid var(--forest);background:transparent;color:var(--forest);border-radius:16px;font:800 15px Nunito,sans-serif;padding:10px 22px;min-height:44px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
 .wp-share:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+
+.wp-traits{margin:0 0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;text-align:left}
+.wp-trait{background:rgba(18,64,42,.08);border-radius:12px;padding:8px 12px;min-width:0}
+.wp-trait dt{font:800 11px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b5a3a;margin:0}
+.wp-trait dd{margin:2px 0 0;font:400 17px "Titan One",Nunito,sans-serif;color:var(--forest);overflow-wrap:anywhere}
