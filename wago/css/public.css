@@ -28,3 +28,11 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wp-trait{background:rgba(18,64,42,.08);border-radius:12px;padding:8px 12px;min-width:0}
 .wp-trait dt{font:800 11px Nunito,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#6b5a3a;margin:0}
 .wp-trait dd{margin:2px 0 0;font:400 17px "Titan One",Nunito,sans-serif;color:var(--forest);overflow-wrap:anywhere}
+
+.wp-since{margin:-4px 0 10px;font:800 13px Nunito,sans-serif;color:#6b5a3a}
+.wp-feat{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.wp-feat-i{display:grid;justify-items:center;gap:6px;width:104px;text-align:center;font:800 13px Nunito,sans-serif;color:var(--forest)}
+.wp-feat-i img{border-radius:50%;background:var(--cream);box-shadow:0 0 0 3px var(--forest)}
+.wp-sets{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wp-set{border:2px solid var(--forest);border-radius:999px;padding:4px 14px;font:800 13px Nunito,sans-serif;color:var(--forest)}
+.wp-count{margin:0 0 12px;font:800 13px Nunito,sans-serif;color:#6b5a3a}
