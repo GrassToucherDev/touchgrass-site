@@ -4,7 +4,7 @@ import { render, loadFonts, SIZES, SIZE_LABEL } from "../studio/engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "../studio/templates.js";
 import { loadSamplePortrait, loadTile, loadLogo, loadSceneArt, loadImage, loadFx, loadTex } from "../studio/assets.js";
 
-const LAYOUTS = [["standard", "Framed portrait"], ["card", "Card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"]];
+const LAYOUTS = [["standard", "Framed portrait"], ["card", "Card"], ["polaroid", "Polaroid"], ["postcard", "Postcard (square only)"], ["poster", "Movie poster"], ["pfp", "Profile picture (square only)"]];
 const FX = [["glow", "Corner glow"], ["grass", "Grass and flowers (bottom)"], ["leaf", "Leafy vines"], ["sparkle", "Sparkle corners"], ["confetti", "Confetti corners"]];
 const DECOR = ["bokeh", "sun", "moon", "stars", "clouds", "hills", "grass", "confetti", "flowers", "hearts", "snow", "leaves", "sparkles"];
 const PATTERNS = ["none", "rays", "dots", "stripes", "tiles"], SHAPES = ["rounded", "circle", "arch", "square"], STATUS = ["draft", "active", "retired"];

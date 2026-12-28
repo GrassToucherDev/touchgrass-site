@@ -220,6 +220,40 @@ export function poster(g, c) {
   if (!story) for (const [ins, lw, al] of [[0.025, 3, 0.85], [0.033, 1.5, 0.6]]) { g.strokeStyle = `rgba(251,241,207,${al})`; g.lineWidth = lw; g.strokeRect(W * ins, W * ins, W * (1 - 2 * ins), H - 2 * W * ins); }
 }
 
-export const LAYOUTS = { card, cardback, polaroid, postcard, poster };
+// Profile picture. X, Instagram and Discord crop to a circle, so everything lives inside one: a round portrait with a ring,
+// a small Touch Grass medallion on the ring and an optional number pill. The square corners are just background.
+export function pfp(g, c) {
+  const { W, H, a, o } = c, cx = W / 2, cy = H / 2, R = W * 0.43, ring = W * 0.034;
+  g.save(); g.shadowColor = "rgba(8,26,16,.4)"; g.shadowBlur = W * 0.03; g.shadowOffsetY = W * 0.012;
+  g.beginPath(); g.arc(cx, cy, R + ring, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.restore();
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+  if (a.portrait) {
+    // The art sits a little smaller than the circle so petals, hats and shoulders never touch the ring. Its own colours,
+    // blurred and enlarged, fill the rest, and the art's edge fades into that, so there is no visible seam.
+    const tiny = document.createElement("canvas"); tiny.width = tiny.height = 20; const tg = tiny.getContext("2d"); tg.imageSmoothingQuality = "high"; cover(tg, a.portrait, 0, 0, 20, 20);
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(tiny, cx - R, cy - R, R * 2, R * 2);
+    const n = Math.round(R * 2), layer = document.createElement("canvas"); layer.width = layer.height = n; const lg = layer.getContext("2d");
+    const k = 0.95; cover(lg, a.portrait, n * (1 - k) / 2, n * (1 - k) / 2, n * k, n * k);
+    lg.globalCompositeOperation = "destination-in"; const mk = lg.createRadialGradient(n / 2, n / 2, n * 0.5 * k * 0.93, n / 2, n / 2, n * 0.5 * k); mk.addColorStop(0, "#000"); mk.addColorStop(1, "rgba(0,0,0,0)"); lg.fillStyle = mk; lg.fillRect(0, 0, n, n);
+    g.drawImage(layer, cx - R, cy - R, R * 2, R * 2);
+  } else { g.fillStyle = "#1f5c36"; g.fillRect(cx - R, cy - R, R * 2, R * 2); }
+  g.restore();
+  g.lineJoin = "round"; g.strokeStyle = INK;
+  g.lineWidth = W * 0.007; g.beginPath(); g.arc(cx, cy, R + ring, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+  // Touch Grass medallion at the lower right of the ring (the brand mark every Studio image carries)
+  const m = W * 0.06, dist = W * 0.5 - m - W * 0.012, mx = cx + dist * Math.cos(Math.PI / 4), my = cy + dist * Math.sin(Math.PI / 4); // fully inside the circle crop
+  g.save(); g.shadowColor = "rgba(8,26,16,.35)"; g.shadowBlur = W * 0.012; g.beginPath(); g.arc(mx, my, m, 0, Math.PI * 2); g.fillStyle = CREAM; g.fill(); g.restore();
+  g.lineWidth = W * 0.006; g.beginPath(); g.arc(mx, my, m, 0, Math.PI * 2); g.stroke();
+  const lg = a.logo; if (lg && lg.width) { const d = m * 1.5, r = lg.height / lg.width; g.drawImage(lg, mx - d / 2, my - (d * r) / 2, d, d * r); }
+  // number pill at the bottom of the ring
+  if (o && o.showNumber && o.number) {
+    const text = `#${o.number}`, fs = W * 0.05; g.font = disp(fs); const pw = g.measureText(text).width + fs * 1.1, ph = fs * 1.5, px = cx - pw / 2, py = cy + R + ring * 0.2 - ph / 2 - W * 0.004;
+    rrect(g, px, py, pw, ph, ph / 2); g.fillStyle = ORANGE; g.fill(); g.lineWidth = W * 0.006; g.strokeStyle = INK; g.stroke();
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = INK; g.fillText(text, cx, py + ph / 2 + fs * 0.04);
+  }
+}
+
+export const LAYOUTS = { card, cardback, polaroid, postcard, poster, pfp };
 // Which sizes each layout is designed for; any other size falls back to the standard layout.
-export const LAYOUT_SIZES = { card: ["square", "story"], cardback: ["square", "story"], polaroid: ["square", "story"], postcard: ["square"], poster: ["square", "story"] };
+export const LAYOUT_SIZES = { card: ["square", "story"], cardback: ["square", "story"], polaroid: ["square", "story"], postcard: ["square"], poster: ["square", "story"], pfp: ["square"] };

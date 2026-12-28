@@ -151,7 +151,8 @@ export function render(canvas, tpl, a, o, scale = 1) {
   if (lay2 && (LAYOUT_SIZES[t.layout] || []).includes(tpl.size)) {
     lay2(g, { W: w, H: h, t, a, o, story: tpl.size === "story", k: scale });
     if (a.overlayArt) g.drawImage(a.overlayArt, 0, 0, w, h);
-    drawMark(g, w, h, lay, a); g.restore(); return canvas;
+    if (t.layout !== "pfp") drawMark(g, w, h, lay, a); // the profile picture carries its own round mark
+    g.restore(); return canvas;
   }
   { const gx = lay.p.cx * w, gy = lay.p.cy * h, gr = lay.p.w * w * 0.95, gl = g.createRadialGradient(gx, gy, gr * 0.3, gx, gy, gr); gl.addColorStop(0, "rgba(255,246,208,.55)"); gl.addColorStop(1, "rgba(255,246,208,0)"); g.fillStyle = gl; g.fillRect(0, 0, w, h); }
   const pw = lay.p.w * w, px = lay.p.cx * w - pw / 2, py = lay.p.cy * h - pw / 2, lw = Math.max(4, pw * 0.024);
