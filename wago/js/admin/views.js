@@ -82,7 +82,7 @@ function stampForm(S, act) {
       h("div", null, inp("sf-slug", "Slug (can't change later)", f.slug, isNew ? { maxlength: "40" } : { readonly: true })), h("div", null, inp("sf-title", "Title", f.title, { maxlength: "60" })),
       h("div", null, sel("sf-cat", "Category", CATS, f.category || "origins")), h("div", null, sel("sf-rar", "Rarity", RARITY.map((r) => [r, r]), f.rarity || "common")),
       h("div", { class: "wide" }, inp("sf-desc", "Description", f.description, { maxlength: "300" })), h("div", { class: "wide" }, inp("sf-req", "How to unlock (holders see this)", f.requirement, { maxlength: "200" })),
-      h("div", null, issuance), h("div", null, source), h("div", null, sel("sf-bound", "Stays with", [["nft", "The WAGO (goes to a buyer)"], ["holder", "The holder (stays with their wallet)"]], f.bound_to || "nft")),
+      h("div", null, issuance), h("div", null, source), h("div", null, sel("sf-bound", "Stays with", [["nft", "The WAGO (goes to a buyer)"], ["nft_owner", "The WAGO, but cleared when it is sold"], ["holder", "The holder (stays with their wallet)"]], f.bound_to || "nft")),
       h("div", null, sel("sf-status", "Status", STATUS.map((r) => [r, r]), f.status || "draft")),
       h("div", null, inp("sf-camp", "Campaign or event (optional)", f.campaign, { maxlength: "60" })), h("div", null, inp("sf-art", "Artwork key (optional)", f.art_key, { placeholder: "e.g. origins/first-steps" })),
       h("div", null, inp("sf-sort", "Sort order", f.sort_order == null ? 0 : f.sort_order, { type: "number" })),

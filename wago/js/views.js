@@ -111,6 +111,7 @@ function stampBook(c, state, act) {
         cur.description && h("p", null, cur.description),
         cur.earned ? h("p", { class: "wg-ok" }, `Earned ${when(cur.earnedAt)}`) : h("p", null, h("b", null, "How to unlock: "), cur.requirement || "Check back soon."),
         cur.bound === "holder" && h("p", { class: "wg-fine" }, cur.earned ? "This stamp stays with you, not the WAGO. If you sell this WAGO, you keep the stamp." : "You earn this one in person, so it stays with you even if you sell the WAGO."),
+        cur.bound === "nft_owner" && h("p", { class: "wg-fine" }, cur.earned ? "This stamp is cleared if you sell this WAGO, so the next owner earns their own." : "You earn this one yourself. If this WAGO is sold, the next owner earns their own."),
         cur.earned && !cur.hidden && cur.bound !== "holder" && h("button", { class: "wg-btn wg-btn-sm wg-ghost", disabled: state.busy || (!feat.has(cur.slug) && d.featured.length >= 3), onclick: () => act.feature(c.mint, cur.slug) }, feat.has(cur.slug) ? "Remove from Passport" : "Feature on Passport"),
         cur.earned && !cur.hidden && cur.bound !== "holder" && !feat.has(cur.slug) && d.featured.length >= 3 && h("p", { class: "wg-fine" }, "You can feature up to 3. Remove one first."))));
 }
