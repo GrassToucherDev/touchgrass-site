@@ -6,7 +6,11 @@ import { resetStudio } from "./studio/view.js";
 import { loadMintUrl, loginOutcome } from "./states.js";
 
 const root = document.getElementById("wago-root");
-const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null, tab: "studio", wallet: "", lastWallet: null, mint: "", checked: false, codeMsg: "", codeBad: false };
+// The first-time tour is remembered per browser. Storage can be blocked, so fall back to once per page load.
+const TOUR_KEY = "wago-tour-v1";
+function tourSeen() { try { return localStorage.getItem(TOUR_KEY) === "1"; } catch { return false; } }
+function tourDone() { try { localStorage.setItem(TOUR_KEY, "1"); } catch {} }
+const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null, tab: "studio", wallet: "", lastWallet: null, tour: !tourSeen(), mint: "", checked: false, codeMsg: "", codeBad: false };
 
 function render() {
   root.replaceChildren(
@@ -44,6 +48,8 @@ const act = {
   },
   // "Check again" and "Try again": the same wallet, a fresh lookup (it asks for a free signature again)
   recheck() { if (S.lastWallet) { S.rechecking = true; return act.signIn(S.lastWallet); } S.phase = "welcome"; render(); },
+  dismissTour() { S.tour = false; tourDone(); render(); },
+  tourGo(t) { S.tour = false; tourDone(); act.tab(t); },
   signOut() { setToken(null); resetStudio(); S.tab = "studio"; S.phase = "welcome"; S.characters = []; S.stamps = {}; S.wallet = ""; S.lastWallet = null; S.checked = false; S.note = ""; render(); },
   select(mint) { S.selected = mint; S.msg = ""; S.inspect = null; render(); loadStamps(mint); },
   inspect(slug) { S.inspect = S.inspect === slug ? null : slug; render(); },
