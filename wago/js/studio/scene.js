@@ -40,7 +40,7 @@ export function scene(g, c) {
   const hz = H * (story ? 0.66 : 0.66), u = Math.min(W, H);
   // sky
   let gr = g.createLinearGradient(0, 0, 0, hz + u * 0.05); gr.addColorStop(0, th.sky[0]); gr.addColorStop(0.55, th.sky[1]); gr.addColorStop(1, th.sky[2]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  const ws = story ? W * 0.9 : W * 0.68, wx = (W - ws) / 2, wy = story ? H * 0.3 : H * 0.29, cx = W / 2, cy = H * th.glowY + (story ? H * 0.06 : 0);
+  const ws = story ? W * 0.9 : W * 0.54, wx = (W - ws) / 2, wy = story ? H * 0.355 : H * 0.305, cx = W / 2, cy = H * th.glowY + (story ? H * 0.06 : 0);
   // stars and moon
   if (th.stars) for (let i = 0; i < (story ? 110 : 70); i++) { const x = R() * W, y = R() * hz * 0.85, r = u * (0.0015 + R() * 0.0035); g.fillStyle = `rgba(255,250,225,${0.35 + R() * 0.6})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); if (R() > 0.82) { g.fillRect(x - r * 3, y - r * 0.4, r * 6, r * 0.8); g.fillRect(x - r * 0.4, y - r * 3, r * 0.8, r * 6); } }
   // glow and rays behind the character
@@ -81,7 +81,7 @@ export function scene(g, c) {
     else if (th.spark === "fireflies") { const rg = g.createRadialGradient(x, y, 0, x, y, r * (blurry ? 5 : 3.2)); rg.addColorStop(0, `rgba(244,255,154,${al})`); rg.addColorStop(0.3, `rgba(244,255,154,${al * 0.45})`); rg.addColorStop(1, "rgba(244,255,154,0)"); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r * 5, 0, 7); g.fill(); }
     else { soft(g, `rgba(255,240,180,${al})`, r * (blurry ? 3 : 1.2), () => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); } } };
   specks(story ? 22 : 14, false);
-  const art = a.art || {}, putProps = (fg) => { for (const [n, px, py, pw, rot, al, f, tn] of th.props || []) { if (!!f !== fg) continue; const im = art.props && art.props[n]; if (!im) continue; const w = u * pw, h = w * (im.height / im.width);
+  const art = a.art || {}, putProps = (fg) => { for (const [n, px, py, pw, rot, al, f, tn] of th.props || []) { if (!!f !== fg) continue; if (story && py < 0.1 && px > 0.2 && px < 0.85) continue; const im = art.props && art.props[n]; if (!im) continue; const w = u * pw, h = w * (im.height / im.width);
     g.save(); g.translate(W * px, H * py); g.rotate((rot * Math.PI) / 180); g.globalAlpha = al; g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = w * 0.06; g.shadowOffsetY = w * 0.03; g.drawImage(tn ? tinted(im, th.tint && th.tint.replace(/,[.\d]+\)$/, ",.3)")) : im, -w / 2, -h / 2, w, h); g.restore(); } };
   putProps(false);
   // the character: ground shadow, rim light, then the WAGO
