@@ -1,3 +1,4 @@
+import { finish } from "./captions.js";
 // Built-in Studio templates. Same "simple spec" admins edit, so any of these can be copied and tweaked in the admin.
 // Categories are content types: what the image says or is for. The size picker separates posts, banners and wallpapers.
 export const CATEGORIES = [
@@ -10,7 +11,7 @@ export const LEGACY_CATEGORY = { passport_card: "card", achievement_card: "card"
 export const catOf = (t) => LEGACY_CATEGORY[t.category] || t.category;
 export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
 const CREAM = "#fbf1cf", INK = "#10301f", YEL = "#ffd60a";
-const spec = (from, to, o = {}) => ({ bg: { from, to, angle: o.angle ?? 180, pattern: o.pattern || "none", patternColor: o.pc || "#ffffff" }, decor: o.decor || [], shape: o.shape || "rounded", titleStyle: o.style || "plain", title: o.title || "", titleColor: o.tc || CREAM, subtitle: o.sub || "", subColor: o.sc || CREAM, frame: o.frame || INK, stamps: !!o.stamps, layout: o.layout || "standard", accent: o.accent || "green", fx: o.fx || [], scene: o.scene || "" });
+const spec = (from, to, o = {}) => ({ bg: { from, to, angle: o.angle ?? 180, pattern: o.pattern || "none", patternColor: o.pc || "#ffffff" }, decor: o.decor || [], shape: o.shape || "rounded", titleStyle: o.style || "plain", title: o.title || "", titleColor: o.tc || CREAM, subtitle: finish(o.sub), subColor: o.sc || CREAM, frame: o.frame || INK, stamps: !!o.stamps, layout: o.layout || "standard", accent: o.accent || "green", fx: o.fx || [], scene: o.scene || "" });
 const T = (slug, name, category, size, s, art) => ({ slug, name, category, size, status: "active", builtin: true, spec: s, ...(art ? { bgArt: `/wago/studio/bg/${art}.webp` } : {}) });
 
 export const BUILTIN = [
