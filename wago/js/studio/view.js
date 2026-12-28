@@ -6,7 +6,7 @@ import { render, toBlob, loadFonts, SIZES, SIZE_LABEL } from "./engine.js";
 import { BUILTIN, CATEGORIES, CATEGORY_LABEL, catOf } from "./templates.js";
 import { options as capOptions, compose, fits, X_LIMIT, LINK_COST } from "./captions.js";
 import { makeCutout } from "./cutout.js";
-import { bindAuth, loadPortrait, loadTile, loadLogo, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
+import { bindAuth, loadPortrait, loadTile, loadLogo, loadSceneArt, loadStampImage, loadImage, customTemplates, loadFx, loadTex } from "./assets.js";
 
 bindAuth(getBlob);
 let customP = null;
@@ -161,8 +161,8 @@ function build(c0) {
     status = "loading"; paint();
     try {
       await loadFonts();
-      const [all, portrait, tile, logo] = await Promise.all([allTemplates(), loadPortrait(c.mint), loadTile(), loadLogo()]);
-      tpls = all; assets = { portrait, tile, logo, cutout: makeCutout(portrait) };
+      const [all, portrait, tile, logo, art] = await Promise.all([allTemplates(), loadPortrait(c.mint), loadTile(), loadLogo(), loadSceneArt()]);
+      tpls = all; assets = { portrait, tile, logo, art, cutout: makeCutout(portrait) };
       if (!st.slug || !tpls.some((t) => t.slug === st.slug)) st.slug = (tpls.find((t) => t.size === st.size) || tpls[0]).slug;
       status = "ready"; await syncStamps(); paint();
     } catch (e) { status = "error"; err = e.status === 403 ? "That WAGO isn\u2019t in your wallet right now." : "Couldn\u2019t load your WAGO image right now. Try again in a moment."; paint(); }

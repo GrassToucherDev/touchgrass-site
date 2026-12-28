@@ -10,10 +10,16 @@ export const LEGACY_CATEGORY = { passport_card: "card", achievement_card: "card"
 export const catOf = (t) => LEGACY_CATEGORY[t.category] || t.category;
 export const CATEGORY_LABEL = Object.fromEntries(CATEGORIES);
 const CREAM = "#fbf1cf", INK = "#10301f", YEL = "#ffd60a";
-const spec = (from, to, o = {}) => ({ bg: { from, to, angle: o.angle ?? 180, pattern: o.pattern || "none", patternColor: o.pc || "#ffffff" }, decor: o.decor || [], shape: o.shape || "rounded", titleStyle: o.style || "plain", title: o.title || "", titleColor: o.tc || CREAM, subtitle: o.sub || "", subColor: o.sc || CREAM, frame: o.frame || INK, stamps: !!o.stamps, layout: o.layout || "standard", accent: o.accent || "green", fx: o.fx || [] });
+const spec = (from, to, o = {}) => ({ bg: { from, to, angle: o.angle ?? 180, pattern: o.pattern || "none", patternColor: o.pc || "#ffffff" }, decor: o.decor || [], shape: o.shape || "rounded", titleStyle: o.style || "plain", title: o.title || "", titleColor: o.tc || CREAM, subtitle: o.sub || "", subColor: o.sc || CREAM, frame: o.frame || INK, stamps: !!o.stamps, layout: o.layout || "standard", accent: o.accent || "green", fx: o.fx || [], scene: o.scene || "" });
 const T = (slug, name, category, size, s, art) => ({ slug, name, category, size, status: "active", builtin: true, spec: s, ...(art ? { bgArt: `/wago/studio/bg/${art}.webp` } : {}) });
 
 export const BUILTIN = [
+  T("scene-sunrise", "Sunrise scene", "good_morning", "square", spec("#f5b88b", "#fff0c4", { layout: "scene", scene: "sunrise", title: "GOOD MORNING", sub: "Time to touch grass" })),
+  T("scene-sunrise-story", "Sunrise scene wallpaper", "good_morning", "story", spec("#f5b88b", "#fff0c4", { layout: "scene", scene: "sunrise", title: "GOOD MORNING", sub: "Time to touch grass" })),
+  T("scene-night", "Moonlit scene", "good_night", "square", spec("#0b1038", "#4a3a8e", { layout: "scene", scene: "night", title: "GOOD NIGHT", sub: "Touch grass tomorrow" })),
+  T("scene-night-story", "Moonlit scene wallpaper", "good_night", "story", spec("#0b1038", "#4a3a8e", { layout: "scene", scene: "night", title: "GOOD NIGHT", sub: "Touch grass tomorrow" })),
+  T("scene-weekend", "Weekend scene", "weekend", "square", spec("#58bff0", "#fff1c2", { layout: "scene", scene: "weekend", title: "WEEKEND MODE", sub: "Phones down. Grass up." })),
+  T("scene-weekend-story", "Weekend scene wallpaper", "weekend", "story", spec("#58bff0", "#fff1c2", { layout: "scene", scene: "weekend", title: "WEEKEND MODE", sub: "Phones down. Grass up." })),
   T("gm-sunrise", "Sunrise", "good_morning", "square", spec("#ffd9a0", "#f9a65a", { fx: ["glow"], decor: [], title: "GOOD MORNING", sub: "Time to touch grass" }), "sunrise-meadow"),
   T("gm-meadow", "Meadow GM", "good_morning", "square", spec("#bfe8ff", "#e9fbd0", { fx: ["glow"], decor: [], title: "GM", sub: "Good morning, grass touchers", shape: "circle" }), "misty"),
   T("gm-story", "Sunrise wallpaper", "good_morning", "story", spec("#ffd9a0", "#f9a65a", { fx: ["glow"], decor: [], title: "GOOD MORNING", sub: "Time to touch grass" }), "story-sunrise"),

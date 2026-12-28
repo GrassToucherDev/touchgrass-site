@@ -2,6 +2,8 @@
 // No AI services, no network except loading images from this site. Every export carries the Touch Grass mark.
 import { drawDecor, INK } from "./decor.js";
 import { LAYOUTS, LAYOUT_SIZES, extrude } from "./layouts.js";
+import { scene } from "./scene.js";
+LAYOUTS.scene = scene; LAYOUT_SIZES.scene = ["square", "story"];
 
 export const SIZES = { square: [1080, 1080], banner: [1500, 500], story: [1080, 1920] };
 export const SIZE_LABEL = { square: "Square post", banner: "Profile banner", story: "Phone wallpaper" };
