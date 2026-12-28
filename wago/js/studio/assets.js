@@ -13,6 +13,17 @@ export async function loadPortrait(mint) {
 }
 export const loadTile = () => loadImage("/wago/build/layers/watermark.webp").catch(() => null);
 export const loadLogo = () => loadImage("/wago/studio/logo.webp").catch(() => null);
+// Painted scene art: name plates, subtitle ribbon, foreground grass strip and small props. Any missing piece just falls back to drawn shapes.
+const PROPS = ["cloud", "cloud-small", "daisy", "tulip", "dandelion", "butterfly", "ladybug", "mushroom", "moon", "star", "streamer", "bush"];
+export async function loadSceneArt() {
+  const art = { plate: {}, props: {}, ribbon: null, grass: null }, one = (src) => loadImage(src).catch(() => null);
+  await Promise.all([
+    ...["day", "night", "party"].map(async (k) => { art.plate[k] = await one(`/wago/studio/plate-${k}.webp`); }),
+    ...PROPS.map(async (k) => { art.props[k] = await one(`/wago/studio/props/${k}.webp`); }),
+    one("/wago/studio/ribbon.webp").then((i) => { art.ribbon = i; }), one("/wago/studio/grass.webp").then((i) => { art.grass = i; }),
+  ]);
+  return art;
+}
 export const loadStampImage = (slug) => loadImage(`/wago/stamps/${encodeURIComponent(slug)}.webp`).catch(() => null);
 export const customTemplates = () => call("templates", "GET").then((d) => d.templates).catch(() => []);
 
