@@ -58,10 +58,25 @@ export function empty(state, act, mint) {
 
 const TABS = [["studio", "Studio"], ["stamps", "Stamps"], ["profile", "Profile"]];
 
+// Shown once per browser, the first time a holder lands on their dashboard. Each step jumps to that tab.
+function tour(act) {
+  const step = (n, title, text, tab, label) => h("li", { class: "wg-tour-step" }, h("span", { class: "wg-tour-n", "aria-hidden": "true" }, n),
+    h("div", null, h("h3", { class: "wg-tour-t" }, title), h("p", { class: "wg-p" }, text), h("button", { class: "wg-btn wg-btn-sm wg-ghost", onclick: () => act.tourGo(tab) }, label)));
+  return h("section", { class: "wg-panel wg-tour", "aria-label": "Getting started" },
+    h("h2", { class: "wg-h2" }, "Welcome. Your WAGO is verified."),
+    h("p", { class: "wg-p" }, "Here\u2019s what you can do with it today."),
+    h("ol", { class: "wg-tour-list" },
+      step("1", "Make an image", "Pick a look, add your name and number, and download a post, banner or wallpaper.", "studio", "Open Studio"),
+      step("2", "Start your stamp book", "Stamps come from real things you do outdoors. Tap any stamp to see how to earn it.", "stamps", "See stamps"),
+      step("3", "Name your WAGO", "Give it a nickname and a short bio, then share its public page.", "profile", "Edit profile")),
+    h("div", { class: "wg-row" }, h("button", { class: "wg-btn", onclick: act.dismissTour }, "Got it")));
+}
+
 export function dashboard(state, act) {
   const sel = state.characters.find((c) => c.mint === state.selected) || state.characters[0], tab = TABS.some(([k]) => k === state.tab) ? state.tab : "studio";
   const sd = state.stamps[sel.mint], fresh = sd && sd.fresh ? sd.fresh.size : 0;
   return h("div", null,
+    state.tour && tour(act),
     h("div", { class: "wg-head" }, h("h1", { class: "wg-h1" }, "My WAGOs"), h("div", { class: "wg-hlinks" }, h("a", { class: "wg-link", href: "/passport/" }, "My full collection"), h("button", { class: "wg-link", onclick: act.signOut }, "Disconnect"))),
     state.characters.length > 1 && h("ul", { class: "wg-grid", "aria-label": "Your WAGOs" }, state.characters.map((c) =>
       h("li", null, h("button", { class: "wg-tile", "aria-pressed": c.mint === sel.mint ? "true" : "false", onclick: () => act.select(c.mint) },
