@@ -7,8 +7,8 @@
 alter table wago.stamp_definitions drop constraint if exists stamp_definitions_bound_to_check;
 alter table wago.stamp_definitions add constraint stamp_definitions_bound_to_check check (bound_to in ('nft','nft_owner','holder'));
 
--- The three one-time setup stamps reset on sale.
-update wago.stamp_definitions set bound_to = 'nft_owner' where slug in ('first-steps','passport-activated','first-share');
+-- The one-time setup stamps reset on sale (founding-explorer was moved here afterwards, with the same statement).
+update wago.stamp_definitions set bound_to = 'nft_owner' where slug in ('first-steps','passport-activated','first-share','founding-explorer');
 
 -- Stamps about what a person did outdoors or contributed stay with the person.
 update wago.stamp_definitions set bound_to = 'holder'
