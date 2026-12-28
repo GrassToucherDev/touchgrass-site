@@ -114,6 +114,8 @@ const TAGS = "#TouchGrass #WAGO";
 export const X_LIMIT = 280, LINK_COST = 23;
 
 const fill = (line, c) => line.replace(/\{n\}/g, c.number ? `WAGO #${c.number}` : "my WAGO").replace(/\{name\}/g, c.name || "").replace(/\{stamps\}/g, c.stampCount ? `${c.stampCount} stamp${c.stampCount === 1 ? "" : "s"}` : "").replace(/\s+/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
+// Every caption ends on punctuation. Trailing spaces, commas, colons and dashes are swapped for a full stop.
+export const finish = (t) => { t = (t || "").trim().replace(/[\s,;:\u2013\u2014-]+$/, ""); return t && !/[.!?\u2026][)"'\u201d\u2019]*$/.test(t) ? t + "." : t; };
 const usable = (line, c) => !(line.includes("{name}") && !c.name) && !(line.includes("{stamps}") && !c.stampCount);
 
 // The ordered list of caption options for a template. The first one is the default; "another idea" walks the rest.
@@ -122,10 +124,10 @@ export function options(tpl, ctx) {
   const lay = tpl.spec && tpl.spec.layout && tpl.spec.layout !== "standard" ? tpl.spec.layout : null;
   const raw = [...(SLUG_POOLS[tpl.slug] || []), ...(POOLS[LEGACY[tpl.category] || tpl.category] || []), ...(lay ? LAYOUT_POOLS[lay] || [] : []), ...GENERAL];
   const seen = new Set(), out = [];
-  for (const l of raw) { if (!usable(l, c)) continue; const t = fill(l, c); if (t && !seen.has(t)) { seen.add(t); out.push(t); } }
+  for (const l of raw) { if (!usable(l, c)) continue; const t = finish(fill(l, c)); if (t && !seen.has(t)) { seen.add(t); out.push(t); } }
   return out;
 }
 // A finished post: caption plus (optionally) hashtags. The link is added by the sharing step, so it is not counted here.
-export const compose = (text, tags) => (tags && text && !/#TouchGrass/i.test(text) ? `${text} ${TAGS}` : text || "").trim();
+export const compose = (text, tags) => { const t = /#TouchGrass/i.test(text || "") ? (text || "").trim() : finish(text); return (tags && t && !/#TouchGrass/i.test(t) ? `${t} ${TAGS}` : t).trim(); };
 export const fits = (text) => text.length + 1 + LINK_COST <= X_LIMIT;
 export const _pools = { POOLS, SLUG_POOLS, LAYOUT_POOLS, GENERAL };
