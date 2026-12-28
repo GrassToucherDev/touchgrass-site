@@ -124,3 +124,7 @@ a.wg-btn{text-decoration:none;display:inline-block}.wg-mint .wg-link{font-weight
 .wg-tour-step{display:flex;gap:14px;align-items:flex-start;background:rgba(18,64,42,.07);border-radius:16px;padding:14px}
 .wg-tour-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--orange);color:var(--ink);font:800 17px Nunito,sans-serif;display:grid;place-items:center}
 .wg-tour-t{margin:0 0 2px;font:800 17px Nunito,sans-serif}.wg-tour-step .wg-p{margin:0 0 8px}
+
+.wg-sheet{position:fixed;inset:0;z-index:50;background:rgba(10,30,20,.78);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto}
+.wg-sheet-in{background:var(--cream);color:var(--ink);border-radius:22px;padding:18px;max-width:min(440px,100%);width:100%;display:grid;gap:12px;justify-items:center;text-align:center}
+.wg-sheet-in .wg-h2,.wg-sheet-in .wg-p{margin:0}.wg-sheet-img{max-width:100%;max-height:60vh;border-radius:14px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
