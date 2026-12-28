@@ -2,12 +2,18 @@
 import { h } from "./dom.js";
 import { stampArt } from "./stampart.js";
 import { studioFor } from "./studio/view.js";
+import { shortWallet, X_URL } from "./states.js";
 
 const isPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 // A phone browser has no wallet inside it, so offer to reopen this exact page inside the wallet app (their official "browse" links).
 const inWallet = (base) => `${base}${encodeURIComponent(location.href)}?ref=${encodeURIComponent(location.origin)}`;
 
-export function welcome(act, wallets, note) {
+// "Mint here" if the mint link is switched on in /wago/mint.json, otherwise an honest "not open yet" with where to hear first.
+const mintBlock = (mint, lead) => mint
+  ? h("div", { class: "wg-mint" }, lead && h("p", { class: "wg-fine" }, lead), h("a", { class: "wg-btn", href: mint, target: "_blank", rel: "noopener" }, "Mint a WAGO"))
+  : h("div", { class: "wg-mint" }, h("p", { class: "wg-fine" }, "Minting isn\u2019t open yet. ", h("a", { class: "wg-link", href: X_URL, target: "_blank", rel: "noopener" }, "Follow @XTouchGrass to hear first.")));
+
+export function welcome(act, wallets, note, mint) {
   return h("section", { class: "wg-panel" },
     h("h1", { class: "wg-h1" }, "Your WAGOs"),
     h("p", { class: "wg-p" }, "Connect the wallet that holds your WAGO Origins. You\u2019ll sign a free message to prove it\u2019s yours. No transaction, no cost."),
@@ -19,20 +25,35 @@ export function welcome(act, wallets, note) {
         : h("div", null, h("p", { class: "wg-fine" }, "No Solana wallet found in this browser. Install one, then come back and reload this page."),
             h("div", { class: "wg-row" }, h("a", { class: "wg-btn", href: "https://phantom.app/download", target: "_blank", rel: "noopener" }, "Get Phantom"), h("a", { class: "wg-btn wg-ghost", href: "https://solflare.com/download", target: "_blank", rel: "noopener" }, "Get Solflare"))),
     note && h("p", { class: "wg-err", role: "alert" }, note),
+    mintBlock(mint, "Don\u2019t have a WAGO yet?"),
     h("ul", { class: "wg-perks", "aria-label": "What you can do" },
       h("li", null, h("b", null, "Make shareable images. "), "Cards, polaroids, wallpapers and banners with your WAGO on them."),
       h("li", null, h("b", null, "Collect stamps. "), "Your stamp book grows as you do things in the real world."),
       h("li", null, h("b", null, "Get a public page. "), "A home for your WAGO that you can link to.")));
 }
 
-export function unavailable() {
-  return h("section", { class: "wg-panel" }, h("h1", { class: "wg-h1" }, "Coming soon"), h("p", { class: "wg-p" }, "WAGO profiles open with the mint. Check back then."));
+export function unavailable(mint) {
+  return h("section", { class: "wg-panel" }, h("h1", { class: "wg-h1" }, "Coming soon"), h("p", { class: "wg-p" }, "WAGO profiles open with the mint. Check back then."), mintBlock(mint));
 }
 
-export function empty() {
+// The lookup or the service failed. Nothing is wrong with the wallet, so say that and offer a retry.
+export function down(act, note, wallet) {
+  return h("section", { class: "wg-panel", role: "alert" }, h("h2", { class: "wg-h2" }, "We couldn\u2019t check your wallet"),
+    h("p", { class: "wg-p" }, note || "Something went wrong on our side. Your wallet and your WAGO are fine."),
+    wallet && h("p", { class: "wg-fine" }, `Wallet: ${shortWallet(wallet)}`),
+    h("div", { class: "wg-row" }, h("button", { class: "wg-btn", onclick: act.recheck }, "Try again"), h("button", { class: "wg-btn wg-ghost", onclick: act.signOut }, "Disconnect")));
+}
+
+// Connected, but this wallet holds no WAGO Origin.
+export function empty(state, act, mint) {
   return h("section", { class: "wg-panel" }, h("h2", { class: "wg-h2" }, "No WAGO Origins in this wallet yet"),
-    h("p", { class: "wg-p" }, "Just minted? A new NFT can take a minute or two to show up. Check again shortly, or connect the wallet you minted with."),
-    h("button", { class: "wg-btn", onclick: () => location.reload() }, "Check again"));
+    state.wallet && h("p", { class: "wg-fine" }, `Connected wallet: ${shortWallet(state.wallet)}`),
+    h("p", { class: "wg-p" }, "Just minted? A new NFT can take a minute or two to show up. Check again shortly. If your WAGO is in a different wallet, switch to that one."),
+    h("div", { class: "wg-row" },
+      h("button", { class: "wg-btn", disabled: state.busy ? true : null, onclick: act.recheck }, state.busy ? "Checking\u2026" : "Check again"),
+      h("button", { class: "wg-btn wg-ghost", onclick: act.signOut }, "Use a different wallet")),
+    state.checked && !state.busy && h("p", { class: "wg-fine" }, "Checked just now. Still nothing in this wallet."),
+    mintBlock(mint, "Don\u2019t have one yet?"));
 }
 
 const TABS = [["studio", "Studio"], ["stamps", "Stamps"], ["profile", "Profile"]];

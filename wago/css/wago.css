@@ -116,3 +116,6 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;background:url
 .wg-hlinks{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.wg-hlinks a.wg-link{display:inline-block}
 .wg-top .wg-brand{display:inline-flex;align-items:center;gap:8px}.wg-mark{width:26px;height:26px;display:block;flex:none}
 .wg-top .wg-brand,.wg-top nav a{white-space:nowrap}@media (max-width:440px){.wg-top .wg-mark{display:none}.wg-top nav{gap:14px}}
+
+.wg-mint{margin-top:18px;padding-top:14px;border-top:2px dashed rgba(18,64,42,.2)}.wg-mint .wg-fine{margin:0 0 10px}
+a.wg-btn{text-decoration:none;display:inline-block}.wg-mint .wg-link{font-weight:800;color:#12402a}
