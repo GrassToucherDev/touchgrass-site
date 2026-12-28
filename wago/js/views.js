@@ -107,7 +107,7 @@ function stampBook(c, state, act) {
           stampArt(s), feat.has(s.slug) && h("span", { class: "wg-star", "aria-label": "Featured" }, "\u2605"), h("span", null, s.title))))))),
     cur && h("div", { class: "wg-inspect", role: "status" }, stampArt(cur),
       h("div", null, h("h4", null, cur.title),
-        h("p", null, h("span", { class: `wg-pill r-${cur.rarity}` }, cur.rarity), cur.closed && h("span", { class: "wg-pill" }, "No longer available"), cur.campaign && h("span", { class: "wg-pill" }, cur.campaign)),
+        (cur.closed || cur.campaign) && h("p", null, cur.closed && h("span", { class: "wg-pill" }, "No longer available"), cur.campaign && h("span", { class: "wg-pill" }, cur.campaign)),
         cur.description && h("p", null, cur.description),
         cur.earned ? h("p", { class: "wg-ok" }, `Earned ${when(cur.earnedAt)}`) : h("p", null, h("b", null, "How to unlock: "), cur.requirement || "Check back soon."),
         cur.bound === "holder" && h("p", { class: "wg-fine" }, cur.earned ? "This stamp stays with you, not the WAGO. If you sell this WAGO, you keep the stamp." : "You earn this one in person, so it stays with you even if you sell the WAGO."),
