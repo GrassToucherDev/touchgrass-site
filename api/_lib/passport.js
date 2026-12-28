@@ -97,6 +97,15 @@ function sortPieces(list) {
 }
 
 // Keep only assets owned by this wallet, not burnt, and in a *verified* configured collection.
+// Trait list from the NFT's own metadata, read-only: { Skin: "Fire", ... }. Short clean text, at most 12 traits.
+function traitsOf(a) {
+  const list = a && a.content && a.content.metadata && a.content.metadata.attributes, out = {};
+  if (!Array.isArray(list)) return out;
+  const clean = (v) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, 40);
+  for (const t of list) { if (Object.keys(out).length >= 12) break; const k = clean(t && t.trait_type), v = clean(t && t.value); if (k && v && !(k in out)) out[k] = v; }
+  return out;
+}
+
 function classify(items, wallet, cfg, env) {
   const out = [];
   for (const a of items || []) {
@@ -107,7 +116,7 @@ function classify(items, wallet, cfg, env) {
     const image = imageOf(a, env);
     if (!image) continue;
     const name = String((a.content && a.content.metadata && a.content.metadata.name) || "").slice(0, 80);
-    out.push({ id: a.id, collection: kind, name: name || (kind === "origins" ? "WAGO Origin" : kind === "grass_touchers" ? "Grass Toucher" : "Screen Toucher"), image });
+    out.push({ id: a.id, collection: kind, traits: traitsOf(a), name: name || (kind === "origins" ? "WAGO Origin" : kind === "grass_touchers" ? "Grass Toucher" : "Screen Toucher"), image });
   }
   return sortPieces(out);
 }
@@ -259,4 +268,4 @@ async function healthReport({ env = process.env, fetchImpl = fetch } = {}) {
   return out;
 }
 
-module.exports = { scrub, createTtlCache, holdingsCache, imageUrlCache, healthReport, buildPogMessage, verifyWalletSignature, base58Decode, pogConfig, POG_TTL_MS, SOLANA_ADDRESS_RE, passportConfig, toHttps, imageOf, collectionOf, tokenNumber, sortPieces, classify, fetchHoldings, verifiedImageFor, isPrivateIp, fetchImageSafe };
+module.exports = { traitsOf, scrub, createTtlCache, holdingsCache, imageUrlCache, healthReport, buildPogMessage, verifyWalletSignature, base58Decode, pogConfig, POG_TTL_MS, SOLANA_ADDRESS_RE, passportConfig, toHttps, imageOf, collectionOf, tokenNumber, sortPieces, classify, fetchHoldings, verifiedImageFor, isPrivateIp, fetchImageSafe };

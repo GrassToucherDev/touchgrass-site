@@ -46,7 +46,7 @@ function build(c0) {
   const cutLabel = () => (!assets || !assets.cutout ? "WAGO only, no background (not available for this WAGO)" : cutOk() ? "WAGO only, no background" : "WAGO only, no background (plain templates only)");
   const visible = () => tpls.filter((t) => t.size === st.size && (st.cat === "all" || catOf(t) === st.cat));
   const say = (m, bad) => { msg.textContent = m || ""; msg.className = bad ? "wg-err" : "wg-ok"; };
-  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, cutout: st.cutout, stampCount });
+  const opts = () => ({ nickname: nick(), number: c.number, showName: st.showName && !!nick(), showNumber: st.showNumber, cutout: st.cutout, stampCount, traits: c.traits || [] });
 
   async function draw(canvas, t, scale) {
     const a = { ...assets, bgArt: await art(t.bgArt), overlayArt: await art(t.overlayArt), fx: await loadFx(t.spec.fx), tex: t.spec.layout && t.spec.layout !== "standard" ? await loadTex() : null };

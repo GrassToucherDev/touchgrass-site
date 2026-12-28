@@ -75,7 +75,7 @@ export function card(g, c) {
   g.fillStyle = ORANGE; g.fill(); g.lineWidth = lw * 0.8; g.lineJoin = "round"; g.strokeStyle = INK; g.stroke();
   const title = t.title || "WAGO ORIGINS", ts = fitW(g, title, disp, rh * 0.52, rw - nt * 3); g.font = disp(ts); g.textAlign = "center"; g.lineWidth = ts * 0.16; g.strokeStyle = INK; g.strokeText(title, rx + rw / 2, ry + rh / 2 + ts * 0.04); g.fillStyle = CREAM; g.fillText(title, rx + rw / 2, ry + rh / 2 + ts * 0.04);
   // stats strip
-  const bottom = y + ch - b - pad * 0.55, sy = ry + rh + cw * 0.02, avail = bottom - sy, hasStamps = !!(a.stamps && a.stamps.length), sh = hasStamps ? avail * 0.54 : Math.min(avail * 0.62, cw * 0.17);
+  const bottom = y + ch - b - pad * 0.55, sy = ry + rh + cw * 0.02, avail = bottom - sy, hasStamps = !!(a.stamps && a.stamps.length), traits = (o.traits || []).filter((x) => x && x.type && x.value).slice(0, 6), sh = traits.length ? Math.min(avail * 0.36, cw * 0.115) : hasStamps ? avail * 0.54 : Math.min(avail * 0.62, cw * 0.17);
   rrect(g, ix, sy, iw, sh, cw * 0.025); g.fillStyle = "#f4e6b3"; g.fill(); g.lineWidth = lw * 0.6; g.strokeStyle = INK; g.stroke();
   const cells = [["EDITION", o.number ? `${o.number} / 999` : "\u2014"], ["STAMPS", String(stampCount(a, o))], ["SERIES", "ORIGINS"]], cwid = iw / 3;
   cells.forEach(([lab, val], i) => {
@@ -84,7 +84,16 @@ export function card(g, c) {
     const vs = fitW(g, val, disp, sh * 0.36, cwid * 0.88); g.font = disp(vs); g.fillStyle = INK; g.fillText(val, cx, sy + sh * 0.65);
   });
   const rest = bottom - (sy + sh);
-  if (hasStamps) { const n = Math.min(3, a.stamps.length), s = Math.min(rest * 0.9, cw * 0.17), gap = s * 0.25, tot = n * s + (n - 1) * gap; for (let i = 0; i < n; i++) g.drawImage(a.stamps[i], -tot / 2 + i * (s + gap), sy + sh + (rest - s) / 2, s, s); }
+  if (traits.length) {
+    // trait list: two columns, small label over the value, read from the NFT's own metadata
+    const ty = sy + sh + rest * 0.04, th = rest * 0.94, rows = Math.ceil(traits.length / 2), colW = iw / 2, rowH = th / rows;
+    traits.forEach((tr, i) => {
+      const col = i % 2, row = Math.floor(i / 2), cx = ix + colW * (col + 0.5), cy = ty + rowH * row;
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillStyle = MUTED; g.font = body(Math.min(rowH * 0.3, cw * 0.042)); g.fillText(String(tr.type).toUpperCase(), cx, cy + rowH * 0.28);
+      const vs = fitW(g, String(tr.value), disp, Math.min(rowH * 0.52, cw * 0.075), colW * 0.92); g.font = disp(vs); g.fillStyle = INK; g.fillText(String(tr.value), cx, cy + rowH * 0.7);
+    });
+  } else if (hasStamps) { const n = Math.min(3, a.stamps.length), s = Math.min(rest * 0.9, cw * 0.17), gap = s * 0.25, tot = n * s + (n - 1) * gap; for (let i = 0; i < n; i++) g.drawImage(a.stamps[i], -tot / 2 + i * (s + gap), sy + sh + (rest - s) / 2, s, s); }
   else if (t.subtitle) { const ss = fitW(g, t.subtitle, body, cw * 0.04, iw); g.font = body(ss); g.fillStyle = MUTED; g.textAlign = "center"; g.fillText(t.subtitle, 0, sy + sh + rest / 2); }
   g.restore();
 }
