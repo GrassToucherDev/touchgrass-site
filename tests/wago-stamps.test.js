@@ -217,3 +217,38 @@ test("holder-bound: admin can award it through the dashboard route, and search s
   await A.runAdmin(db, "ADM", { action: "stamp.revoke", mint: r.awards[0].mint, slug: "beach-cleanup", awardKey: "once", reason: "added by mistake" });
   assert.deepEqual(await earnedSlugs(db, "MINT2"), []);
 });
+
+test("three buckets: a sale clears the previous owner's one-time stamps, keeps the character's history, and the new owner earns their own", async () => {
+  const db = withWago([
+    { slug: "first-share", bound_to: "nft_owner", issuance: "automatic", verification_source: "studio" },
+    { slug: "gif-appearance", bound_to: "nft" },
+  ]);
+  await S.autoAward(db, ["MINT1"], "first-share", "studio");
+  await S.awardStamp(db, { actor: "A", mint: "MINT1", slug: "gif-appearance", sourceRef: "official gif" });
+  const earned = async () => (await S.holderStamps(db, "MINT1")).filter((s) => s.earned).map((s) => s.slug).sort();
+  assert.deepEqual(await earned(), ["first-share", "gif-appearance"]);
+  assert.deepEqual((await S.publicStamps(db, "MINT1")).map((s) => s.slug).sort(), ["first-share", "gif-appearance"]);   // both show on the public page
+  await P.syncHoldings(db, "W2", [{ mint: "MINT1", number: 1, name: "WAGO #1", image: "https://x/1.png" }]);              // sold to W2
+  assert.deepEqual(await earned(), ["gif-appearance"]);                                                                   // the seller's share did not transfer
+  assert.ok(db.t.audit_log.some((a) => a.action === "stamps.reset_on_sale"));
+  assert.equal(await S.autoAward(db, ["MINT1"], "first-share", "studio"), 1);                                             // the buyer can earn it themselves
+  assert.deepEqual(await earned(), ["first-share", "gif-appearance"]);
+});
+
+test("three buckets: the same owner signing in again keeps their one-time stamps", async () => {
+  const db = withWago([{ slug: "first-share", bound_to: "nft_owner", issuance: "automatic", verification_source: "studio" }]);
+  await S.autoAward(db, ["MINT1"], "first-share", "studio");
+  await P.syncHoldings(db, "W1", [{ mint: "MINT1", number: 1, name: "WAGO #1", image: "https://x/1.png" }]);
+  assert.equal((await S.holderStamps(db, "MINT1")).filter((s) => s.earned).length, 1);
+});
+
+test("three buckets: person-bound stamps are never handed out automatically without a wallet", async () => {
+  const db = withWago([{ slug: "adventures-7", bound_to: "holder", issuance: "automatic", verification_source: "proof_of_grass" }]);
+  assert.equal(await S.autoAward(db, ["MINT1"], "adventures-7", "pog"), 0);
+  assert.equal(db.t.stamp_awards.length, 0);
+});
+
+test("definition: the three 'stays with' values are accepted, anything else falls back to the WAGO", () => {
+  const v = (b) => S.validateDefinition({ slug: "x-y", category: "origins", title: "X", verification_source: "admin_review", issuance: "manual", status: "active", bound_to: b }).bound_to;
+  assert.equal(v("nft_owner"), "nft_owner"); assert.equal(v("holder"), "holder"); assert.equal(v("bogus"), "nft");
+});
