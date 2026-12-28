@@ -4,7 +4,7 @@ import { finish } from "./captions.js";
 export const CATEGORIES = [
   ["good_morning", "Good Morning"], ["good_night", "Good Night"], ["card", "Cards"], ["touch_grass_tuesday", "Touch Grass Tuesday"],
   ["weekend", "Weekend"], ["community_event", "Cleanups & Events"], ["motivational", "Motivational"], ["seasonal", "Seasonal"],
-  ["reaction", "Reactions"], ["poster", "Posters"], ["profile_banner", "Profile Banners"], ["mobile_wallpaper", "Wallpapers"],
+  ["reaction", "Reactions"], ["poster", "Posters"], ["profile_picture", "Profile Pictures"], ["profile_banner", "Profile Banners"], ["mobile_wallpaper", "Wallpapers"],
 ];
 // Older template records (made before the reorganisation) keep working: these categories now live under Cards.
 export const LEGACY_CATEGORY = { passport_card: "card", achievement_card: "card" };
@@ -52,6 +52,10 @@ export const BUILTIN = [
   T("event-meetup", "Meetup", "community_event", "square", spec("#2f7d3a", "#12402a", { fx: ["confetti", "grass"], decor: [], title: "COMMUNITY MEETUP", sub: "Come touch grass with us" })),
   T("event-cleanup", "Cleanup crew", "community_event", "square", spec("#7cc7f0", "#c8f0d0", { fx: ["grass", "leaf"], decor: ["clouds", "grass"], title: "CLEANUP CREW", sub: "Leave it better than you found it", shape: "circle" })),
   // Layout templates: whole compositions rather than a framed portrait.
+  T("pfp-forest", "Forest", "profile_picture", "square", spec("#12402a", "#2f7d3a", { layout: "pfp", pattern: "tiles", decor: ["bokeh"], fx: ["sparkle"] })),
+  T("pfp-sun", "Sunny", "profile_picture", "square", spec("#f6a93b", "#ec7b1f", { layout: "pfp", pattern: "dots", fx: ["sparkle", "glow"] })),
+  T("pfp-night", "Midnight", "profile_picture", "square", spec("#1b1f4a", "#3b2f7a", { layout: "pfp", pattern: "tiles", fx: ["sparkle"] })),
+  T("pfp-sky", "Sky", "profile_picture", "square", spec("#58bff0", "#fff1c2", { layout: "pfp", fx: ["glow"], decor: ["bokeh"] })),
   T("card-holo", "Holo card", "card", "square", spec("#12402a", "#2f7d3a", { fx: ["sparkle"], layout: "card", pattern: "tiles", decor: ["bokeh"], title: "FOUNDING WAGO", sub: "Verified holder", stamps: true })),
   T("card-sun", "Sunny card", "card", "square", spec("#f6a93b", "#ec7b1f", { fx: ["sparkle", "glow"], layout: "card", pattern: "rays", decor: ["bokeh"], title: "GRASS TOUCHER", sub: "Out here touching grass", stamps: true })),
   T("card-night", "Midnight card", "card", "square", spec("#1b1f4a", "#3b2f7a", { fx: ["sparkle"], layout: "card", decor: [], title: "NIGHT OWL", sub: "Grass in the morning", stamps: true }), "moonlit"),
