@@ -1,17 +1,19 @@
 // WAGO dashboard controller: owns state, wires the wallet, the API and the views together.
-import { api, setToken } from "./api.js";
+import { api, setToken, setAuthLostHandler } from "./api.js";
 import { detect, signIn } from "./wallet.js";
 import * as V from "./views.js";
 import { resetStudio } from "./studio/view.js";
+import { loadMintUrl, loginOutcome } from "./states.js";
 
 const root = document.getElementById("wago-root");
-const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null, tab: "studio", codeMsg: "", codeBad: false };
+const S = { phase: "welcome", note: "", characters: [], primaryMint: null, selected: null, busy: false, msg: "", msgBad: false, stamps: {}, inspect: null, tab: "studio", wallet: "", lastWallet: null, mint: "", checked: false, codeMsg: "", codeBad: false };
 
 function render() {
   root.replaceChildren(
-    S.phase === "unavailable" ? V.unavailable()
-    : S.phase === "welcome" ? V.welcome(act, detect(), S.note)
-    : S.characters.length ? V.dashboard(S, act) : V.empty());
+    S.phase === "unavailable" ? V.unavailable(S.mint)
+    : S.phase === "down" ? V.down(act, S.note, S.wallet)
+    : S.phase === "welcome" ? V.welcome(act, detect(), S.note, S.mint)
+    : S.characters.length ? V.dashboard(S, act) : V.empty(S, act, S.mint));
 }
 function apply(d) { S.characters = d.characters; S.primaryMint = d.primaryMint; S.selected = S.selected && d.characters.some((c) => c.mint === S.selected) ? S.selected : d.primaryMint; }
 
@@ -31,15 +33,18 @@ async function loadStamps(mint) {
 const act = {
   tab(t) { S.tab = t; render(); window.scrollTo({ top: 0 }); },
   async signIn(w) {
-    S.note = ""; render();
+    S.note = ""; S.busy = true; render();
     try {
       const r = await signIn(w, (wallet) => api.nonce(wallet));
+      S.wallet = r.wallet; S.lastWallet = w;
       const d = await api.login(r);
-      setToken(d.token); apply(d); S.phase = "dash"; S.stamps = {}; loadStamps(S.selected);
-    } catch (e) { S.note = e.message; if (e.status === 404) S.phase = "unavailable"; }
-    render();
+      setToken(d.token); apply(d); S.phase = "dash"; S.stamps = {}; S.checked = S.rechecking; S.rechecking = false; loadStamps(S.selected);
+    } catch (e) { const o = loginOutcome(e); S.phase = o.phase; S.note = o.note; S.rechecking = false; }
+    S.busy = false; render();
   },
-  signOut() { setToken(null); resetStudio(); S.tab = "studio"; S.phase = "welcome"; S.characters = []; S.stamps = {}; render(); },
+  // "Check again" and "Try again": the same wallet, a fresh lookup (it asks for a free signature again)
+  recheck() { if (S.lastWallet) { S.rechecking = true; return act.signIn(S.lastWallet); } S.phase = "welcome"; render(); },
+  signOut() { setToken(null); resetStudio(); S.tab = "studio"; S.phase = "welcome"; S.characters = []; S.stamps = {}; S.wallet = ""; S.lastWallet = null; S.checked = false; S.note = ""; render(); },
   select(mint) { S.selected = mint; S.msg = ""; S.inspect = null; render(); loadStamps(mint); },
   inspect(slug) { S.inspect = S.inspect === slug ? null : slug; render(); },
   async feature(mint, slug) {
@@ -71,5 +76,8 @@ const act = {
 
 // Studio tells us when a first image earned a stamp, so the stamp book refreshes and the new stamp animates in.
 window.addEventListener("wago:stamp-earned", (e) => { const m = e.detail && e.detail.mint; if (m) { delete S.stamps[m]; loadStamps(m); } });
+// A session that ends while the page is open (for example after a long time away) goes back to the connect screen with a reason.
+setAuthLostHandler(() => { resetStudio(); S.phase = "welcome"; S.characters = []; S.stamps = {}; S.note = "Your session ended. Connect your wallet again to keep going."; render(); });
+loadMintUrl().then((u) => { S.mint = u; render(); });
 render();
 setTimeout(render, 700); // wallet extensions inject a moment after load

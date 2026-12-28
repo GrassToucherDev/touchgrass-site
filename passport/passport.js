@@ -4,9 +4,14 @@
 // trusts NFT data from the browser. Plain JavaScript, no framework. NFT names come from chain data, so they
 // are only ever written with textContent / attributes, never innerHTML.
 import { renderPassport, canvasToBlob } from "./card.js?v=2";
+import { loadMintUrl, X_URL } from "/wago/js/states.js";
 
 const NAME_MAX = 24, DEFAULT_NAME = "WAGO Collector";
 const $ = (id) => document.getElementById(id);
+let MINT = ""; // set from /wago/mint.json when the mint is open
+const mintLink = (lead) => (MINT
+  ? h("p", { class: "pp-fine" }, lead ? `${lead} ` : "", h("a", { class: "pp-link", href: MINT, target: "_blank", rel: "noopener" }, "Mint a WAGO"))
+  : h("p", { class: "pp-fine" }, "Minting isn\u2019t open yet. ", h("a", { class: "pp-link", href: X_URL, target: "_blank", rel: "noopener" }, "Follow @XTouchGrass to hear first.")));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -242,6 +247,7 @@ function render() {
         h("p", { class: "pp-p" }, "Mint a WAGO Origin on LaunchMyNFT, then come back and connect the same Solana wallet. Your art shows up right after the mint, with no reveal wait."),
         h("button", { class: "pp-btn", onclick: connectClick }, "Connect wallet"),
         S.note && h("p", { class: "pp-fine pp-err", role: "alert" }, S.note),
+        mintLink("Don\u2019t have one yet?"),
         h("p", { class: "pp-fine" }, "On a phone, tap Connect wallet and choose Open in Phantom or Solflare if your browser has no wallet."))));
     return;
   }
@@ -254,7 +260,8 @@ function render() {
       h("p", { class: "pp-p" }, "Just minted? A brand-new NFT can take a minute or two to show up in the collection index. Your mint is safe, we just can’t see it yet. Tap Refresh collection and it will appear when it’s indexed. You don’t need to reconnect."),
       h("button", { class: "pp-btn", "data-testid": "refresh", onclick: () => load(S.wallet, { quiet: true }), disabled: S.refreshing }, S.refreshing ? "Checking…" : "Refresh collection"),
       S.checkedOnce && !S.refreshing && h("p", { class: "pp-fine" }, "Checked the connected wallet just now. If you minted with a different wallet, switch wallets in your wallet app."),
-      S.refreshError && h("p", { class: "pp-fine pp-err" }, "That refresh didn’t go through. Try again in a moment.")));
+      S.refreshError && h("p", { class: "pp-fine pp-err" }, "That refresh didn’t go through. Try again in a moment."),
+      mintLink("Don’t have one yet?")));
     return;
   }
 
@@ -317,5 +324,6 @@ $("picker").addEventListener("click", (e) => { if (e.target === $("picker")) clo
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePicker(); });
 
 render();
+loadMintUrl().then((u) => { MINT = u; render(); });
 // Wallet extensions inject a moment after load, so try the quiet reconnect now and once more shortly after.
 autoConnect(); setTimeout(() => { if (!S.wallet) autoConnect(); }, 800);
