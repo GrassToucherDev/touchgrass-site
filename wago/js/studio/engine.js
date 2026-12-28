@@ -94,18 +94,22 @@ function drawTag(g, W, H, o, lay) {
 }
 
 // The official mark. Always drawn, last, on top of everything (including admin overlays). It is part of the picture, not a toggle.
-export function drawMark(g, W, H, lay) {
+export function drawMark(g, W, H, lay, a) {
   const h = Math.min(Math.min(W, H) * 0.052, H * 0.075), s = h * 0.46, lw = Math.max(2, h * 0.07);
-  g.font = `${s}px ${DISPLAY}`; const a = "TOUCH GRASS"; const wa = g.measureText(a).width;
+  g.font = `${s}px ${DISPLAY}`; const A = "TOUCH GRASS"; const wa = g.measureText(A).width;
   g.font = `800 ${s * 0.78}px ${BODY}`; const b = "touchgrass.today"; const wb = g.measureText(b).width;
-  const w = h * 0.9 + wa + wb + h * 1.25, x = lay.mark.x * W - w / 2, y = lay.mark.y * H - h / 2;
+  const w = h * 1.15 + wa + wb + h * 1.2, x = lay.mark.x * W - w / 2, y = lay.mark.y * H - h / 2;
   g.fillStyle = CREAM; rrect(g, x, y, w, h, h / 2); g.fill(); g.lineWidth = lw; g.strokeStyle = INK; g.stroke();
-  const sx = x + h * 0.5, sy = y + h * 0.62; // sprout
+  const lg = a && a.logo;
+  if (lg && lg.width) { const d = h * 1.22, r = lg.height / lg.width; g.save(); g.shadowColor = "rgba(0,0,0,.25)"; g.shadowBlur = h * 0.12; g.shadowOffsetY = h * 0.05; g.drawImage(lg, x - h * 0.12, y + h / 2 - (d * r) / 2, d, d * r); g.restore(); }
+  else {
+  const sx = x + h * 0.5, sy = y + h * 0.62; // sprout fallback
   g.fillStyle = "#4a9d3f"; g.strokeStyle = INK; g.lineWidth = lw * 0.8;
   for (const dir of [-1, 1]) { g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + dir * h * 0.34, sy - h * 0.06, sx + dir * h * 0.26, sy - h * 0.3); g.quadraticCurveTo(sx + dir * h * 0.02, sy - h * 0.22, sx, sy); g.fill(); g.stroke(); }
   g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx, sy + h * 0.14); g.stroke();
-  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = INK; g.font = `${s}px ${DISPLAY}`; g.fillText(a, x + h * 0.95, y + h / 2 + s * 0.04);
-  g.fillStyle = "#2f7d3a"; g.font = `800 ${s * 0.78}px ${BODY}`; g.fillText(b, x + h * 0.95 + wa + h * 0.3, y + h / 2 + s * 0.04);
+  }
+  g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = INK; g.font = `${s}px ${DISPLAY}`; g.fillText(A, x + h * 1.2, y + h / 2 + s * 0.04);
+  g.fillStyle = "#2f7d3a"; g.font = `800 ${s * 0.78}px ${BODY}`; g.fillText(b, x + h * 1.2 + wa + h * 0.3, y + h / 2 + s * 0.04);
 }
 
 // t: a "simple spec" (see lib/wago/studio.js). a: loaded images { portrait, tile, bgArt, overlayArt, stamps:[Image] }.
@@ -147,7 +151,7 @@ export function render(canvas, tpl, a, o, scale = 1) {
   if (lay2 && (LAYOUT_SIZES[t.layout] || []).includes(tpl.size)) {
     lay2(g, { W: w, H: h, t, a, o, story: tpl.size === "story", k: scale });
     if (a.overlayArt) g.drawImage(a.overlayArt, 0, 0, w, h);
-    drawMark(g, w, h, lay); g.restore(); return canvas;
+    drawMark(g, w, h, lay, a); g.restore(); return canvas;
   }
   { const gx = lay.p.cx * w, gy = lay.p.cy * h, gr = lay.p.w * w * 0.95, gl = g.createRadialGradient(gx, gy, gr * 0.3, gx, gy, gr); gl.addColorStop(0, "rgba(255,246,208,.55)"); gl.addColorStop(1, "rgba(255,246,208,0)"); g.fillStyle = gl; g.fillRect(0, 0, w, h); }
   const pw = lay.p.w * w, px = lay.p.cx * w - pw / 2, py = lay.p.cy * h - pw / 2, lw = Math.max(4, pw * 0.024);
@@ -166,7 +170,7 @@ export function render(canvas, tpl, a, o, scale = 1) {
   }
   drawTitle(g, w, h, t, lay); drawSub(g, w, h, t, lay); drawTag(g, w, h, o, lay);
   if (a.overlayArt) g.drawImage(a.overlayArt, 0, 0, w, h);
-  drawMark(g, w, h, lay);
+  drawMark(g, w, h, lay, a);
   g.restore();
   return canvas;
 }
