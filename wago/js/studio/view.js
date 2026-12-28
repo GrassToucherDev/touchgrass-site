@@ -133,10 +133,24 @@ function build(c0) {
   }
   const fileName = () => `wago-${c.number}-${st.slug}.png`;
   async function blobNow() { const t = current(); await draw(preview, t, 1); return toBlob(preview); }
+  // Wallet browsers (Phantom, Solflare) on a phone often ignore file downloads. Show the image itself so it can be pressed and held to save.
+  const onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+  function saveSheet(blob) {
+    const url = URL.createObjectURL(blob), prev = document.activeElement;
+    const close = () => { sheet.remove(); document.removeEventListener("keydown", key); URL.revokeObjectURL(url); if (prev && prev.focus) prev.focus(); };
+    const key = (e) => { if (e.key === "Escape") close(); };
+    const done = h("button", { class: "wg-btn", onclick: close }, "Done");
+    const sheet = h("div", { class: "wg-sheet", role: "dialog", "aria-modal": "true", "aria-label": "Save your image", onclick: (e) => { if (e.target === sheet) close(); } },
+      h("div", { class: "wg-sheet-in" }, h("h2", { class: "wg-h2" }, "Save your image"),
+        h("p", { class: "wg-p" }, "Press and hold the image, then choose Save to Photos or Download image."),
+        h("img", { src: url, alt: "Your WAGO image", class: "wg-sheet-img" }), done));
+    document.addEventListener("keydown", key); document.body.append(sheet); done.focus();
+  }
   async function download() {
     busy = "dl"; paint(); try {
-      const blob = await blobNow(), url = URL.createObjectURL(blob), a = h("a", { href: url, download: fileName() });
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); say("Saved. Check your downloads."); noteExport();
+      const blob = await blobNow();
+      if (onPhone) { saveSheet(blob); say(""); noteExport(); }
+      else { const url = URL.createObjectURL(blob), a = h("a", { href: url, download: fileName() }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000); say("Saved. Check your downloads."); noteExport(); }
     } catch (e) { say(e.message, true); }
     busy = ""; paint();
   }
@@ -144,7 +158,7 @@ function build(c0) {
     busy = "share"; paint(); try {
       const blob = await blobNow(), file = new File([blob], fileName(), { type: "image/png" });
       await navigator.share({ files: [file], title: `WAGO #${c.number}`, text: caption(), url: `${location.origin}/wago/${c.number}` }); say(""); noteExport();
-    } catch (e) { if (e && e.name !== "AbortError") say("Couldn\u2019t open the share sheet. Try Download instead.", true); }
+    } catch (e) { if (e && e.name !== "AbortError") { if (onPhone) { try { saveSheet(await blobNow()); say(""); } catch { say("Couldn\u2019t open the share sheet. Try Download instead.", true); } } else say("Couldn\u2019t open the share sheet. Try Download instead.", true); } }
     busy = ""; paint();
   }
   async function shareX() {
@@ -154,7 +168,7 @@ function build(c0) {
     try {
       const t = current(); await draw(preview, t, 1);
       await navigator.clipboard.write([new ClipboardItem({ "image/png": toBlob(preview) })]); say("Image copied. Paste it into your post."); noteExport();
-    } catch { say("X is open. Use Download PNG, then attach the image to your post."); }
+    } catch { if (onPhone) { try { saveSheet(await blobNow()); say(""); } catch { say("X is open. Use Download PNG, then attach the image to your post."); } } else say("X is open. Use Download PNG, then attach the image to your post."); }
   }
 
   async function start() {
