@@ -113,7 +113,7 @@ const LAYOUT_POOLS = {
 const TAGS = "#TouchGrass #WAGO";
 export const X_LIMIT = 280, LINK_COST = 23;
 
-const fill = (line, c) => line.replace(/\{n\}/g, c.number ? `WAGO #${c.number}` : "my WAGO").replace(/\{name\}/g, c.name || "").replace(/\{stamps\}/g, c.stampCount ? `${c.stampCount} stamp${c.stampCount === 1 ? "" : "s"}` : "").replace(/\s+/g, " ").replace(/\s+([.,!?])/g, "$1").trim();
+const fill = (line, c) => line.replace(/\{n\}/g, c.number ? `WAGO #${c.number}` : "my WAGO").replace(/\{name\}/g, c.name || "").replace(/\{stamps\}/g, c.stampCount ? `${c.stampCount} stamp${c.stampCount === 1 ? "" : "s"}` : "").replace(/\s+/g, " ").replace(/\s+([.,!?])/g, "$1").replace(/(^|[.!?] )my WAGO/g, "$1My WAGO").trim();
 // Every caption ends on punctuation. Trailing spaces, commas, colons and dashes are swapped for a full stop.
 export const finish = (t) => { t = (t || "").trim().replace(/[\s,;:\u2013\u2014-]+$/, ""); return t && !/[.!?\u2026][)"'\u201d\u2019]*$/.test(t) ? t + "." : t; };
 const usable = (line, c) => !(line.includes("{name}") && !c.name) && !(line.includes("{stamps}") && !c.stampCount);
