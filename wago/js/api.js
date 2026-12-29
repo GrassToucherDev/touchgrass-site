@@ -25,6 +25,7 @@ export const api = {
   adminLogin: (b) => call("admin-login", "POST", b),
   admin: (action, body = {}) => call("admin", "POST", { action, ...body }),
   me: () => call("me", "GET"),
+  collections: () => call("collections", "GET"),
   saveProfile: (b) => call("profile", "POST", b),
   setPrimary: (mint) => call("primary", "POST", { mint }),
   stamps: (mint) => call(`stamps?mint=${encodeURIComponent(mint)}`, "GET"),

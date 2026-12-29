@@ -56,7 +56,7 @@ export function empty(state, act, mint) {
     mintBlock(mint, "Don\u2019t have one yet?"));
 }
 
-const TABS = [["studio", "Studio"], ["stamps", "Stamps"], ["profile", "Profile"]];
+const TABS = [["studio", "Studio"], ["stamps", "Stamps"], ["collections", "Collections"], ["profile", "Profile"]];
 
 // Shown once per browser, the first time a holder lands on their dashboard. Each step jumps to that tab.
 function tour(act) {
@@ -85,7 +85,29 @@ export function dashboard(state, act) {
         c.mint === state.primaryMint && h("span", { class: "wg-badge" }, "Primary"))))),
     h("div", { class: "wg-tabs wg-dtabs", role: "group", "aria-label": "WAGO sections" }, TABS.map(([k, l]) =>
       h("button", { class: "wg-tab", "aria-pressed": String(tab === k), onclick: () => act.tab(k) }, l, k === "stamps" && fresh > 0 && h("span", { class: "wg-new" }, "new")))),
-    tab === "studio" ? studioFor(sel, sd) : tab === "stamps" ? stampBook(sel, state, act) : editor(sel, state, act));
+    tab === "studio" ? studioFor(sel, sd) : tab === "stamps" ? stampBook(sel, state, act) : tab === "collections" ? collectionsView(state, act) : editor(sel, state, act));
+}
+
+// Collections: each set is a framed page of slots. Pieces in the wallet are in colour; the rest are greyed out until they are held.
+const SILHOUETTE = "/assets/brand/wago-cheer.png";
+function slotEl(sl) {
+  const own = sl.owned, src = own ? sl.image : sl.reference || SILHOUETTE;
+  return h("li", { class: `wg-slot ${own ? "is-own" : "is-missing"}`, "aria-label": own ? `${sl.label}, in your wallet` : `${sl.label}, not in your wallet yet` },
+    h("div", { class: `wg-slot-art${!own && !sl.reference ? " is-shadow" : ""}` }, src && h("img", { src, alt: "", loading: "lazy", width: "180", height: "240", onerror: (e) => e.target.remove() }), !own && h("span", { class: "wg-slot-q", "aria-hidden": "true" }, "?")),
+    h("div", { class: "wg-slot-name" }, sl.label));
+}
+export function collectionsView(state, act) {
+  const d = state.col, head = h("h2", { class: "wg-h2" }, "Collections");
+  if (!d || d.loading) return h("section", { class: "wg-panel", "aria-busy": "true" }, head, h("p", { class: "wg-fine" }, "Checking your wallet\u2026"));
+  if (d.error) return h("section", { class: "wg-panel", role: "alert" }, head, h("p", { class: "wg-err" }, d.error), h("div", { class: "wg-row" }, h("button", { class: "wg-btn", onclick: act.loadCollections }, "Try again")));
+  if (!d.sets.length) return h("section", { class: "wg-panel" }, head, h("p", { class: "wg-p" }, "No collections are open yet. When a set opens, every piece shows up here, and the ones you hold light up."));
+  return h("div", { class: "wg-cols" }, d.sets.map((s) =>
+    h("section", { class: `wg-set${s.complete ? " is-done" : ""}`, "aria-label": s.title },
+      h("header", { class: "wg-set-head" }, h("div", null, h("h2", { class: "wg-set-t" }, s.title), s.description && h("p", { class: "wg-set-d" }, s.description)),
+        h("div", { class: "wg-set-n", "aria-label": `${s.have} of ${s.total} pieces` }, h("b", null, String(s.have)), `/${s.total}`)),
+      s.complete && h("p", { class: "wg-set-done" }, "Set complete. Every piece is in your wallet."),
+      h("ul", { class: "wg-slots" }, s.slots.map(slotEl)),
+      h("p", { class: "wg-set-foot" }, s.complete ? "Complete" : `${s.total - s.have} to go`))));
 }
 
 const CAT = { origins: "Origins", outdoors: "Outdoors", community: "Community", environmental_impact: "Environmental impact", brand_appearances: "Brand appearances", seasonal: "Seasonal" };

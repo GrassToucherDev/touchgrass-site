@@ -3,7 +3,7 @@ import { h } from "../dom.js";
 
 const COL = { wago: "WAGO", screen_toucher: "Screen Toucher", grass_toucher: "Grass Toucher" };
 const short = { wago: "wago", screen_toucher: "screen", grass_toucher: "grass" };
-const lines = (members) => (members || []).map((m) => [m.label, short[m.collection] || m.collection, m.traitType || "", m.traitValue || ""].join(" | ").replace(/( \| )+$/, "")).join("\n");
+const lines = (members) => (members || []).map((m) => [m.label, short[m.collection] || m.collection, m.traitType || "", m.traitValue || "", m.image || ""].join(" | ").replace(/( \| )+$/, "")).join("\n");
 const piece = (m) => m.traitType ? `${m.label} (${COL[m.collection]}: ${m.traitType} ${m.traitValue})` : `${m.label} (any ${COL[m.collection]})`;
 
 export function setsTab(S, act) {
@@ -26,7 +26,7 @@ function form(S, act) {
       h("div", null, h("label", { class: "wg-lbl", for: "st-title" }, "Set name"), h("input", { class: "wg-in", id: "st-title", value: f.title || "", maxlength: "60", placeholder: "e.g. Elemental" })),
       h("div", null, h("label", { class: "wg-lbl", for: "st-slug" }, "Short name"), h("input", { class: "wg-in", id: "st-slug", value: f.slug || "", maxlength: "40", placeholder: "blank = made from the name", ...(isNew ? {} : { readonly: true }) })),
       h("div", { class: "wide" }, h("label", { class: "wg-lbl", for: "st-desc" }, "Description (plain words, no value or reward claims)"), h("input", { class: "wg-in", id: "st-desc", value: f.description || "", maxlength: "280", placeholder: "e.g. Hold all four elemental skins." })),
-      h("div", { class: "wide" }, h("label", { class: "wg-lbl", for: "st-members" }, "Pieces, one per line:  Name | collection | trait type | trait value"),
+      h("div", { class: "wide" }, h("label", { class: "wg-lbl", for: "st-members" }, "Pieces, one per line:  Name | collection | trait type | trait value | image (optional)"),
         h("textarea", { class: "wg-in", id: "st-members", rows: "7", spellcheck: "false", placeholder: "Fire | wago | Skin | Fire\nWater | wago | Skin | Water\nAny Grass Toucher | grass" }, lines(f.members))),
       h("div", null, h("label", { class: "wg-lbl", for: "st-status" }, "Status"), h("select", { class: "wg-in", id: "st-status" }, [["draft", "Draft"], ["active", "Active"], ["retired", "Retired"]].map(([v, t]) => h("option", { value: v, ...(v === f.status ? { selected: true } : {}) }, t))))),
     h("div", { class: "wg-row", style: "margin-top:14px" }, h("button", { class: "wg-btn", disabled: S.busy, onclick: () => act.saveSet(read()) }, "Save set"), h("button", { class: "wg-btn wg-ghost", onclick: () => act.editSet(null) }, "Cancel")),

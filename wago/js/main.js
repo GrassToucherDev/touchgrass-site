@@ -35,7 +35,14 @@ async function loadStamps(mint) {
 }
 
 const act = {
-  tab(t) { S.tab = t; render(); window.scrollTo({ top: 0 }); },
+  tab(t) { S.tab = t; if (t === "collections" && (!S.col || S.col.error)) act.loadCollections(); render(); window.scrollTo({ top: 0 }); },
+  // Sets and which pieces this wallet holds right now (reads the chain, so it can fail on its own without breaking the dashboard).
+  async loadCollections() {
+    S.col = { loading: true }; render();
+    try { S.col = { sets: (await api.collections()).sets }; }
+    catch (e) { S.col = { error: e && e.status === 429 ? "Too many tries. Wait a minute, then try again." : e && e.status === 503 ? "We couldn\u2019t read your wallet just now. Your WAGOs are fine. Try again in a minute." : (e && e.message) || "Something went wrong. Try again." }; }
+    render();
+  },
   async signIn(w) {
     S.note = ""; S.busy = true; render();
     try {
@@ -50,7 +57,7 @@ const act = {
   recheck() { if (S.lastWallet) { S.rechecking = true; return act.signIn(S.lastWallet); } S.phase = "welcome"; render(); },
   dismissTour() { S.tour = false; tourDone(); render(); },
   tourGo(t) { S.tour = false; tourDone(); act.tab(t); },
-  signOut() { setToken(null); resetStudio(); S.tab = "studio"; S.phase = "welcome"; S.characters = []; S.stamps = {}; S.wallet = ""; S.lastWallet = null; S.checked = false; S.note = ""; render(); },
+  signOut() { setToken(null); resetStudio(); S.tab = "studio"; S.phase = "welcome"; S.characters = []; S.stamps = {}; S.wallet = ""; S.lastWallet = null; S.col = null; S.checked = false; S.note = ""; render(); },
   select(mint) { S.selected = mint; S.msg = ""; S.inspect = null; render(); loadStamps(mint); },
   inspect(slug) { S.inspect = S.inspect === slug ? null : slug; render(); },
   async feature(mint, slug) {
