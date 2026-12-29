@@ -84,3 +84,24 @@ test("reconcile never throws", async () => {
   const bad = { eq: (v) => v, select: async () => { throw new Error("db down"); } };
   assert.deepEqual(await SET.reconcile(bad, "X", []), []);
 });
+
+test("slots: one per piece in the set's order, filled by the NFT that matches, never by the same NFT twice", () => {
+  const members = SET.parseMembers([{ label: "Fire", collection: "wago", traitType: "Skin", traitValue: "Fire" }, { label: "Water", collection: "wago", traitType: "Skin", traitValue: "Water" }, { label: "Any Grass", collection: "grass" }]);
+  const held = [{ collection: "wago", traits: { Skin: "Water" }, name: "WAGO #7", image: "https://x/7.png" }, { collection: "grass_toucher", traits: {}, name: "Grass #1", image: "https://x/g.png" }];
+  const r = SET.evaluate(members, held);
+  assert.deepEqual(r.slots.map((s) => [s.label, s.owned]), [["Fire", false], ["Water", true], ["Any Grass", true]]);
+  assert.equal(r.slots[1].image, "https://x/7.png"); assert.equal(r.slots[0].image, null);
+  assert.equal(r.complete, false); assert.deepEqual(r.missing, ["Fire"]);
+  assert.ok(!("mint" in r.slots[1]));
+});
+
+test("pieces can carry reference art: an https link or a site path, nothing else", () => {
+  const ok = (image) => SET.parseMembers([{ label: "A", collection: "grass", image }, { label: "B", collection: "grass" }])[0].image;
+  assert.equal(ok("https://x.test/a.png"), "https://x.test/a.png"); assert.equal(ok("/assets/brand/a.png"), "/assets/brand/a.png"); assert.equal(ok(""), undefined);
+  for (const bad of ["javascript:alert(1)", "http://x.test/a.png", "//evil.test/a.png", "data:image/png;base64,AAAA", "https://x.test/a b.png"]) assert.throws(() => SET.parseMembers([{ label: "A", collection: "grass", image: bad }, { label: "B", collection: "grass" }]), /image/);
+});
+
+test("the pipe-separated admin text accepts an optional fifth field for the image", () => {
+  const m = SET.parseMembers("Fire | wago | Skin | Fire | https://x.test/f.png\nWater | wago | Skin | Water");
+  assert.equal(m[0].image, "https://x.test/f.png"); assert.equal(m[1].image, undefined);
+});
