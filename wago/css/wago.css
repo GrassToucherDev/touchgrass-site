@@ -148,3 +148,20 @@ a.wg-btn{text-decoration:none;display:inline-block}.wg-mint .wg-link{font-weight
 .wg-slot-name{background:var(--forest);color:var(--cream);text-align:center;border-radius:0 0 14px 14px;padding:6px 4px;font:800 13px Nunito,sans-serif;overflow-wrap:anywhere}
 .wg-slot.is-missing .wg-slot-name{background:#b3ad98;color:#fff}
 .wg-set-foot{margin:0;padding:0 16px 14px;text-align:center;font:800 14px Nunito,sans-serif;color:#6b5a3a}
+
+/* Collections depth layers */
+.wg-set{position:relative;isolation:isolate;box-shadow:0 0 0 5px rgba(246,169,59,.35) inset,0 2px 0 rgba(255,255,255,.35) inset,0 3px 0 #0c2c1c,0 14px 0 -4px rgba(8,26,16,.28),0 22px 34px rgba(8,26,16,.38)}
+.wg-set.is-done{box-shadow:0 0 0 5px #f6a93b inset,0 3px 0 #0c2c1c,0 14px 0 -4px rgba(8,26,16,.28),0 22px 38px rgba(246,169,59,.35)}
+.wg-set::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.55),transparent 60%),repeating-linear-gradient(45deg,rgba(18,64,42,.035) 0 10px,transparent 10px 20px)}
+.wg-set-head{position:relative;background:linear-gradient(180deg,#1b5a38,#12402a);box-shadow:0 4px 0 #0c2c1c,0 8px 14px rgba(8,26,16,.3);z-index:1}
+.wg-set-head::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.16),transparent 45%);pointer-events:none}
+.wg-set-n{box-shadow:0 3px 0 #d9c58f,0 6px 10px rgba(0,0,0,.25)}
+.wg-slots{position:relative;margin:14px 12px 4px;padding:14px;border-radius:18px;background:linear-gradient(180deg,rgba(18,64,42,.10),rgba(18,64,42,.04));box-shadow:inset 0 3px 8px rgba(18,64,42,.22),inset 0 -2px 0 rgba(255,255,255,.6)}
+.wg-slot{position:relative;transition:transform .18s ease}
+.wg-slot.is-own{filter:drop-shadow(0 6px 0 rgba(8,26,16,.30)) drop-shadow(0 10px 10px rgba(8,26,16,.25))}
+.wg-slot.is-own:hover{transform:translateY(-3px)}
+.wg-slot.is-own .wg-slot-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.38) 0 14%,transparent 30%),linear-gradient(0deg,rgba(0,0,0,.18),transparent 30%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.wg-slot.is-missing .wg-slot-art{box-shadow:inset 0 5px 10px rgba(60,50,30,.28),inset 0 -2px 0 rgba(255,255,255,.4);background:linear-gradient(180deg,#cfc8b0,#ddd7c3)}
+.wg-slot.is-missing .wg-slot-name{box-shadow:inset 0 2px 4px rgba(60,50,30,.25)}
+.wg-set-done{box-shadow:0 3px 0 #c9852a,0 6px 10px rgba(0,0,0,.18)}
+@media (prefers-reduced-motion:reduce){.wg-slot{transition:none}.wg-slot.is-own:hover{transform:none}}
