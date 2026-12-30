@@ -91,9 +91,9 @@ export function dashboard(state, act) {
 // Collections: each set is a framed page of slots. Pieces in the wallet are in colour; the rest are greyed out until they are held.
 const SILHOUETTE = "/assets/brand/wago-cheer.png";
 function slotEl(sl) {
-  const own = sl.owned, src = own ? sl.image : sl.reference || SILHOUETTE;
+  const own = sl.owned, src = own ? sl.image : SILHOUETTE;
   return h("li", { class: `wg-slot ${own ? "is-own" : "is-missing"}`, "aria-label": own ? `${sl.label}, in your wallet` : `${sl.label}, not in your wallet yet` },
-    h("div", { class: `wg-slot-art${!own && !sl.reference ? " is-shadow" : ""}` }, src && h("img", { src, alt: "", loading: "lazy", width: "180", height: "240", onerror: (e) => e.target.remove() }), !own && h("span", { class: "wg-slot-q", "aria-hidden": "true" }, "?")),
+    h("div", { class: `wg-slot-art${!own ? " is-shadow" : ""}` }, src && h("img", { src, alt: "", loading: "lazy", width: "180", height: "240", onerror: (e) => e.target.remove() }), !own && h("span", { class: "wg-slot-q", "aria-hidden": "true" }, "?")),
     h("div", { class: "wg-slot-name" }, sl.label));
 }
 export function collectionsView(state, act) {
